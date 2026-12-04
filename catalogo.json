@@ -8,10 +8,13 @@
       "versao": "0.1.0",
       "core_minimo": "0.1.0",
       "tem_tools_ia": true,
-      "capacidades": ["cofre.leitura", "cofre.escrita"],
-      "url_zip": "https://raw.githubusercontent.com/EmanuellCarvalhoPires/ai-ecosystem-modulos/main/dist/moldes.zip",
-      "tamanho_bytes": 3985477,
-      "sha256": "c31f4d6955eef6f434d00fe215a63f6f5ae29a032452e09cd7b0b3fe4b93a3a7",
+      "capacidades": [
+        "cofre.leitura",
+        "cofre.escrita"
+      ],
+      "url_zip": "https://github.com/EmanuellCarvalhoPires/ai-ecosystem-modulos/releases/download/modulos-v0.2.0/moldes.zip",
+      "tamanho_bytes": 2931590,
+      "sha256": "527f7d9de55cb26b4862c45c9135a1223932c765cfe3b79d17e189a674af1f7c",
       "notas_versao": "Primeira publicação dos módulos opcionais."
     },
     {
@@ -21,10 +24,15 @@
       "versao": "0.1.0",
       "core_minimo": "0.1.0",
       "tem_tools_ia": true,
-      "capacidades": ["cofre.leitura", "cofre.escrita", "janelas.flutuante", "ui.slot"],
-      "url_zip": "https://raw.githubusercontent.com/EmanuellCarvalhoPires/ai-ecosystem-modulos/main/dist/sticky-foco-ditado.zip",
-      "tamanho_bytes": 1520123,
-      "sha256": "af65455d248870ef137a337812fe8b5b9e0708ac70ebbc2d119e319489efb704",
+      "capacidades": [
+        "cofre.leitura",
+        "cofre.escrita",
+        "janelas.flutuante",
+        "ui.slot"
+      ],
+      "url_zip": "https://github.com/EmanuellCarvalhoPires/ai-ecosystem-modulos/releases/download/modulos-v0.2.0/sticky-foco-ditado.zip",
+      "tamanho_bytes": 1425308,
+      "sha256": "e4cd52631812de8c323c153ebf7ff5d0126c36e2b5ba3ec9c081abccbd248025",
       "notas_versao": "Primeira publicação dos módulos opcionais."
     },
     {
@@ -34,10 +42,14 @@
       "versao": "0.1.0",
       "core_minimo": "0.1.0",
       "tem_tools_ia": true,
-      "capacidades": ["cofre.leitura", "logs.leitura", "hook.dica_pretool"],
-      "url_zip": "https://raw.githubusercontent.com/EmanuellCarvalhoPires/ai-ecosystem-modulos/main/dist/grafo-codigo.zip",
-      "tamanho_bytes": 3742472,
-      "sha256": "4335603848dcb391027158087f4e4e2c1d22accaa690e17ae00de2e24d137ed7",
+      "capacidades": [
+        "cofre.leitura",
+        "logs.leitura",
+        "hook.dica_pretool"
+      ],
+      "url_zip": "https://github.com/EmanuellCarvalhoPires/ai-ecosystem-modulos/releases/download/modulos-v0.2.0/grafo-codigo.zip",
+      "tamanho_bytes": 2816697,
+      "sha256": "c993ea8bf2de03d6e9338b16cd6048503f308b6a67ec69c6cdc517aed9707eaf",
       "notas_versao": "Primeira publicação dos módulos opcionais."
     },
     {
@@ -47,10 +59,15 @@
       "versao": "0.1.0",
       "core_minimo": "0.1.0",
       "tem_tools_ia": false,
-      "capacidades": ["cofre.leitura", "busca.consultar", "logs.escrita_ia_local", "ui.slot"],
-      "url_zip": "https://raw.githubusercontent.com/EmanuellCarvalhoPires/ai-ecosystem-modulos/main/dist/busca-ia-local.zip",
-      "tamanho_bytes": 226409,
-      "sha256": "e9a68a36c3bbe0efe991019b06be86a68f1dbb8695981c61a8e09065fa1839df",
+      "capacidades": [
+        "cofre.leitura",
+        "busca.consultar",
+        "logs.escrita_ia_local",
+        "ui.slot"
+      ],
+      "url_zip": "https://github.com/EmanuellCarvalhoPires/ai-ecosystem-modulos/releases/download/modulos-v0.2.0/busca-ia-local.zip",
+      "tamanho_bytes": 1423939,
+      "sha256": "9579b56d465301510c7f4895ed38d4893229e6dca202be66528b17698266093f",
       "notas_versao": "Primeira publicação dos módulos opcionais."
     }
   ]
