@@ -1,7 +1,7 @@
 {
   "id": "moldes",
   "nome": "Moldes",
-  "versao": "0.1.0",
+  "versao": "0.2.1",
   "descricao": "Cria notas do cofre a partir de moldes.",
   "protocolo": 1,
   "executavel": "modulo-moldes.exe",

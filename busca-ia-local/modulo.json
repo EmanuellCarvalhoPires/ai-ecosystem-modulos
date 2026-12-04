@@ -1,7 +1,7 @@
 {
   "id": "busca-ia-local",
   "nome": "Busca com IA local",
-  "versao": "0.1.0",
+  "versao": "0.2.1",
   "descricao": "Pergunta em linguagem natural com um modelo que roda neste computador.",
   "protocolo": 1,
   "executavel": "modulo-busca.exe",

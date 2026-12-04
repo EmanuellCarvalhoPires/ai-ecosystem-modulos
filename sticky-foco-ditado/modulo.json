@@ -1,7 +1,7 @@
 {
   "id": "sticky-foco-ditado",
   "nome": "Sticky Notes, Foco e Ditado",
-  "versao": "0.1.0",
+  "versao": "0.2.1",
   "descricao": "Notas adesivas, fila de foco e ditado por voz.",
   "protocolo": 1,
   "executavel": "modulo-sticky.exe",
