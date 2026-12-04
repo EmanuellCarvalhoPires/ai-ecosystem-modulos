@@ -1,0 +1,20 @@
+{
+  "id": "moldes",
+  "nome": "Moldes",
+  "versao": "0.1.0",
+  "descricao": "Cria notas do cofre a partir de moldes.",
+  "protocolo": 1,
+  "executavel": "modulo-moldes.exe",
+  "inicio": "demanda",
+  "tem_tools_ia": true,
+  "capacidades": ["cofre.leitura", "cofre.escrita"],
+  "entrevista": {
+    "skill_id": "configurar-modulo-moldes",
+    "arquivo_skill": "skill/SKILL.md",
+    "arquivo_questionario": "skill/questionario.md",
+    "palavras_destrave": ["/configurar-modulo-moldes", "configurar moldes"]
+  },
+  "tools": [
+    { "id": "create_note_from_template", "resumo": "Cria uma nota a partir de um molde.", "expor": true }
+  ]
+}

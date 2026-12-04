@@ -1,0 +1,22 @@
+{
+  "id": "grafo-codigo",
+  "nome": "Grafo de código",
+  "versao": "0.1.0",
+  "descricao": "Busca no código com o grafo e o índice de texto do repositório.",
+  "protocolo": 1,
+  "executavel": "modulo-grafo.exe",
+  "inicio": "demanda",
+  "tem_tools_ia": true,
+  "capacidades": ["cofre.leitura", "logs.leitura", "hook.dica_pretool"],
+  "entrevista": {
+    "skill_id": "configurar-modulo-grafo-codigo",
+    "arquivo_skill": "skill/SKILL.md",
+    "arquivo_questionario": "skill/questionario.md",
+    "palavras_destrave": ["/configurar-modulo-grafo-codigo", "configurar grafo"]
+  },
+  "tools": [
+    { "id": "code_search", "resumo": "Acha os arquivos para uma alteração.", "expor": true },
+    { "id": "code_node", "resumo": "Mostra um símbolo no grafo.", "expor": true },
+    { "id": "code_path", "resumo": "Caminho entre dois símbolos.", "expor": true }
+  ]
+}

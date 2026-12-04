@@ -1,0 +1,53 @@
+name: CI — Módulos Opcionais
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout ai-ecosystem-modulos
+        uses: actions/checkout@v4
+        with:
+          path: ai-ecosystem-modulos
+
+      - name: Checkout ai-ecosystem-app (SDK e crates compartilhados)
+        uses: actions/checkout@v4
+        with:
+          repository: EmanuellCarvalhoPires/ai-ecosystem-app
+          path: ai-ecosystem-app
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ai-ecosystem-modulos
+
+      - name: Validar manifestos modulo.json
+        shell: pwsh
+        working-directory: ai-ecosystem-modulos
+        run: |
+          $ids = @("moldes", "sticky-foco-ditado", "grafo-codigo", "busca-ia-local")
+          foreach ($id in $ids) {
+            $m = Get-Content "$id/modulo.json" -Raw | ConvertFrom-Json
+            if ($m.id -ne $id) { throw "id inválido em $id/modulo.json" }
+            if ($m.protocolo -ne 1) { throw "protocolo inválido em $id/modulo.json" }
+            if (-not $m.executavel) { throw "executavel ausente em $id/modulo.json" }
+            Write-Host "OK: $($m.id) v$($m.versao)"
+          }
+
+      - name: Formatação Rust
+        working-directory: ai-ecosystem-modulos
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        working-directory: ai-ecosystem-modulos
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Testes
+        working-directory: ai-ecosystem-modulos
+        run: cargo test --workspace

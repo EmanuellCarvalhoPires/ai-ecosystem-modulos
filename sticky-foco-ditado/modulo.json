@@ -1,0 +1,22 @@
+{
+  "id": "sticky-foco-ditado",
+  "nome": "Sticky Notes, Foco e Ditado",
+  "versao": "0.1.0",
+  "descricao": "Notas adesivas, fila de foco e ditado por voz.",
+  "protocolo": 1,
+  "executavel": "modulo-sticky.exe",
+  "inicio": "demanda",
+  "tem_tools_ia": true,
+  "capacidades": ["cofre.leitura", "cofre.escrita", "janelas.flutuante", "ui.slot"],
+  "ui": { "slots": ["microfone_texto"] },
+  "entrevista": {
+    "skill_id": "configurar-modulo-sticky-foco-ditado",
+    "arquivo_skill": "skill/SKILL.md",
+    "arquivo_questionario": "skill/questionario.md",
+    "palavras_destrave": ["/configurar-modulo-sticky-foco-ditado", "configurar sticky"]
+  },
+  "tools": [
+    { "id": "sticky_create", "resumo": "Cria uma sticky note.", "expor": true },
+    { "id": "focus_task_create", "resumo": "Cria uma tarefa na fila de foco.", "expor": true }
+  ]
+}

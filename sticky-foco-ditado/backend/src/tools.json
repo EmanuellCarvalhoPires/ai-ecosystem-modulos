@@ -1,0 +1,203 @@
+[
+  {
+    "id": "sticky_create",
+    "modulo": "ai-ecosystem-sticky",
+    "titulo": "Criar sticky note",
+    "resumo": "Cria uma nota adesiva (Sticky Notes) com texto e cor",
+    "descricao": "Cria uma nota adesiva no módulo Sticky Notes e Foco (um .md na pasta configurada do cofre, padrão 'Sticky Notes'). `text` é o Markdown da nota: a primeira linha não vazia vira o título e o nome do arquivo. `color` vai de 0 (padrão) a 6. Notas adesivas não têm horário nem lembrete: para um compromisso com hora, use focus_task_create com `time`. A nota aparece na hora no app. Devolve JSON minificado com id, path, title e color.",
+    "categoria": "sticky",
+    "efeito": "cofre",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "Markdown da nota; a primeira linha não vazia é o título (ex.: 'Ligar para o fornecedor\\n\\n- [ ] pedir prazo')."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6,
+          "description": "Cor: 0 padrão, 1 a 6 as cores do canvas (opcional, padrão 0)."
+        }
+      },
+      "required": ["text"]
+    }
+  },
+  {
+    "id": "sticky_list",
+    "modulo": "ai-ecosystem-sticky",
+    "titulo": "Listar sticky notes",
+    "resumo": "Lista as notas adesivas (mais recentes primeiro), com filtros e paginação",
+    "descricao": "Lista as notas adesivas da mais recente para a mais antiga. Por padrão só as não arquivadas, 20 por página, sem o corpo. Filtros: `query` (trecho no título ou no corpo, sem diferenciar maiúsculas), `color`, `archived` ('exclude' padrão, 'only' ou 'include'). `include_body` traz o corpo cortado em `body_max_chars` (padrão 400). Devolve JSON minificado {total, items:[{id,title,color,updated,archived?,body?}], next_offset?}; use `offset` = next_offset para a próxima página.",
+    "categoria": "sticky",
+    "efeito": "leitura",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Trecho procurado no título ou no corpo (opcional)."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6,
+          "description": "Só as notas desta cor (opcional)."
+        },
+        "archived": {
+          "type": "string",
+          "enum": ["exclude", "only", "include"],
+          "description": "Arquivadas: 'exclude' (padrão), 'only' ou 'include'."
+        },
+        "include_body": {
+          "type": "boolean",
+          "description": "Inclui o corpo de cada nota, cortado em body_max_chars (padrão false)."
+        },
+        "body_max_chars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000,
+          "description": "Tamanho máximo do corpo devolvido (padrão 400)."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Itens por página (padrão 20, máximo 100)."
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Quantos itens pular (padrão 0)."
+        }
+      }
+    }
+  },
+  {
+    "id": "focus_task_create",
+    "modulo": "ai-ecosystem-sticky",
+    "titulo": "Criar tarefa de Foco",
+    "resumo": "Acrescenta uma tarefa na Fila de Foco, com timer e horário opcionais",
+    "descricao": "Acrescenta uma tarefa pendente na Fila de Foco (arquivo 'Fila de Foco.md' na pasta do Sticky Notes). A primeira pendente é a tarefa atual do widget de Foco. `duration_min` é o timer (1 a 1440); `time` é o horário do dia em que o app avisa (HH:MM, 24 h); `position` 0 põe a tarefa no topo (vira a atual), padrão no fim. Horário que já passou hoje não dispara aviso. O widget e a fila abertos atualizam na hora. Devolve JSON minificado {index, title, pending}.",
+    "categoria": "sticky",
+    "efeito": "cofre",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Título da tarefa (até 500 caracteres)."
+        },
+        "duration_min": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440,
+          "description": "Duração do timer em minutos (opcional)."
+        },
+        "time": {
+          "type": "string",
+          "description": "Horário do aviso, HH:MM de 24 h (ex.: '15:30'; opcional)."
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Posição nas pendentes (0 = topo, vira a tarefa atual). Padrão: fim da fila."
+        }
+      },
+      "required": ["title"]
+    }
+  },
+  {
+    "id": "focus_task_list",
+    "modulo": "ai-ecosystem-sticky",
+    "titulo": "Listar tarefas de Foco",
+    "resumo": "Lista as tarefas pendentes e/ou concluídas da Fila de Foco, com filtro por data",
+    "descricao": "Lista a Fila de Foco. `status`: 'pending' (padrão), 'done' ou 'all'. Pendentes vêm na ordem da fila (index 0 = tarefa atual), com duration_min e time quando houver e late:true se o horário já passou hoje; `current` mostra o timer da atual (running/paused, remaining_min). Concluídas vêm da mais recente para a mais antiga, com done_at e spent_min; `date` ('today', 'yesterday' ou AAAA-MM-DD) filtra as concluídas pelo dia local. `limit` padrão 20 (máx. 100) e `offset` valem para cada lista. Use `index` e `title` em focus_task_update. Devolve JSON minificado {pending?:{total,items,next_offset?}, done?:{...}, current?}.",
+    "categoria": "sticky",
+    "efeito": "leitura",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["pending", "done", "all"],
+          "description": "Quais tarefas: 'pending' (padrão), 'done' ou 'all'."
+        },
+        "date": {
+          "type": "string",
+          "description": "Filtra as concluídas pelo dia: 'today', 'yesterday' ou AAAA-MM-DD (opcional)."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Itens por lista (padrão 20, máximo 100)."
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Quantos itens pular em cada lista (padrão 0)."
+        }
+      }
+    }
+  },
+  {
+    "id": "focus_task_update",
+    "modulo": "ai-ecosystem-sticky",
+    "titulo": "Atualizar tarefa de Foco",
+    "resumo": "Conclui, reordena ou edita uma tarefa pendente da Fila de Foco",
+    "descricao": "Altera a tarefa pendente de `index` (de focus_task_list). `action`: 'complete' (vai para as concluídas com data e hora; na tarefa atual o tempo gasto vem do timer), 'move' (para a posição `to`; 0 = topo) ou 'edit' (troca só os campos enviados: `title`, `duration_min`, `time`; envie null em duration_min ou time para remover). Envie `expected_title` com o título lido: se a fila mudou e o título no índice não bate, nada é gravado e volta erro 'conflito:'. O app atualiza na hora. Devolve JSON minificado {action, index, title, pending}.",
+    "categoria": "sticky",
+    "efeito": "cofre",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Índice da tarefa nas pendentes (0 = atual)."
+        },
+        "action": {
+          "type": "string",
+          "enum": ["complete", "move", "edit"],
+          "description": "O que fazer: 'complete', 'move' ou 'edit'."
+        },
+        "expected_title": {
+          "type": "string",
+          "description": "Título atual da tarefa no índice, para conferir (recomendado; sem ele vale o título que estiver lá)."
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Nova posição (só com action 'move')."
+        },
+        "title": {
+          "type": "string",
+          "description": "Novo título (só com action 'edit')."
+        },
+        "duration_min": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "maximum": 1440,
+          "description": "Novo timer em minutos; null remove (só com action 'edit')."
+        },
+        "time": {
+          "type": ["string", "null"],
+          "description": "Novo horário HH:MM; null ou '' remove (só com action 'edit')."
+        }
+      },
+      "required": ["index", "action"]
+    }
+  }
+]

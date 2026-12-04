@@ -1,0 +1,325 @@
+[
+  {
+    "id": "code_search",
+    "modulo": "ai-ecosystem-codigo",
+    "titulo": "Arquivos candidatos para uma implementação",
+    "resumo": "Lista os arquivos do repositório que provavelmente precisam mudar para um pedido de implementação, com motivo, trechos de linhas e confiança",
+    "descricao": "Use ANTES de abrir arquivos para implementar ou alterar algo: dado o pedido em linguagem natural (o texto do ticket) e os termos prováveis, devolve os arquivos candidatos a editar (até `limit`, os 8 primeiros são os mais prováveis), cada um com o motivo, até 3 trechos de linhas onde os termos aparecem e a confiança (alta, média ou baixa; os de baixa vão para \"duvidosos\"), e os arquivos de teste (os que casam nos termos mais os ligados no grafo aos arquivos do editar, até 6). É uma busca de texto ranqueada no código ATUAL (identificadores divididos em camelCase e snake_case, sem acentos), que não depende de o grafo estar em dia. Com grafo, traz também \"ler como referência\": até 8 arquivos de código, fora do editar, mais ligados no grafo (chamam, importam, referenciam) aos 5 primeiros do editar, com a ligação de cada um; leia esses só se precisar do contexto. A lista é de CANDIDATOS e nunca é completa: leia só os trechos indicados e rode `code_impact` em cada arquivo antes de editá-lo. Envie sempre `terms` (até 12 termos e nomes prováveis, em português e em inglês, e identificadores como `capacity` ou `groupBy`); sem eles a busca acerta menos e a resposta traz o aviso `no_terms`. Avisos: `no_terms`, `limit_capped`, `truncated` (a resposta tem no máximo 6.000 caracteres e corta pelo fim, Speckit primeiro, nunca o grupo editar), `no_match` (nada casou: resposta vazia com dicas, não é erro), `no_graph` (o repositório não tem grafo: vem só editar, duvidosos e teste por texto, sem \"ler como referência\"; rode o Graphify) e `stale_graph` (grafo velho: lista os arquivos de código mudados depois dele; vale só para \"ler como referência\" e para os testes ligados no grafo, nunca para o editar). Liga o repositório ao Projeto do cofre (o `.graphify` em `Projetos/<Projeto>/` ou, sem ele, o nome da pasta) e traz o grupo \"Speckit\": até 3 módulos da Documentação Speckit só como contexto, em ponteiros (nota, seção, resumo de uma linha, requisitos, \"Estrutura\" do Plano, tarefas abertas e itens NEEDS CLARIFICATION, com o \"Estado em\"), achados pela busca do pedido dentro do Speckit e pelo Mapa de Módulos cruzado com o editar (a resposta diz qual caminho achou cada um); os arquivos que o Speckit cita e existem aparecem como \"citado no Speckit\", fora do ranking; leia a nota indicada com `get_section` só se precisar. Avisos do Speckit: `no_speckit` (o repositório não tem Projeto, o nome casa com mais de uma pasta de `Projetos/`, ou o Projeto não tem Speckit: vem só código e grafo) e `stale_speckit` (algum arquivo candidato mudou depois do \"Estado em\" da nota do módulo: o Speckit pode estar velho). Erro só se o pedido vier vazio ou se o repositório for ambíguo ou não for achado (a mensagem lista os que o app conhece). O repositório é achado como nas outras tools `code_*`. Monorepo (AIE-224): o repositório é a pasta com o grafo mais interno ou com `.git`; um `path` dentro de um subprojeto (pasta com manifesto abaixo da raiz) limita a busca a ele, a menos que venha `folder`, e a resposta traz o aviso `subproject_scope`; para o repositório inteiro passe a raiz em `path`. Nome de projeto: nome igual vence nome parecido e, se mais de um repositório serve, a mensagem de erro lista os caminhos (nunca junta nem adivinha).",
+    "categoria": "codigo",
+    "efeito": "leitura",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "request": {
+          "type": "string",
+          "description": "O pedido em linguagem natural (o texto do ticket ou da demanda)."
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Termos e nomes prováveis do código, em português e em inglês, e identificadores (`capacity`, `groupBy`). Até 12; sem eles a busca usa só o pedido."
+        },
+        "path": {
+          "type": "string",
+          "description": "Repositório: caminho de qualquer pasta ou arquivo dentro dele, nome do projeto ou caminho do .graphify (opcional quando só há um repositório conhecido; funciona também sem grafo). Dentro de um subprojeto de monorepo, a busca fica nele (aviso `subproject_scope`); passe a raiz do repositório para buscar tudo."
+        },
+        "folder": {
+          "type": "string",
+          "description": "Limita a busca a uma subpasta do repositório (ex.: `ui/src/telas`)."
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Limita a tipos de arquivo (ex.: `.tsx`, `.rs`). Indexados: .rs .ts .tsx .js .jsx .css .py .html."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Tamanho do grupo editar (padrão 12, máximo 30; acima disso vale 30 e a resposta avisa)."
+        }
+      },
+      "required": [
+        "request"
+      ]
+    }
+  },
+  {
+    "id": "code_node",
+    "modulo": "ai-ecosystem-codigo",
+    "titulo": "Detalhes de um símbolo no grafo",
+    "resumo": "Mostra um símbolo ou arquivo do grafo (arquivo e linha, tipo, comunidade, grau) e as arestas que entram e saem dele, com a relação e a confiança de cada uma",
+    "descricao": "Use para entender um símbolo, um comando ou um arquivo pelo grafo do Graphify: de quem ele depende (saem) e quem depende dele (chegam), uma linha por aresta com a relação (`calls`, `imports_from`, `references`, `contains`...), a confiança (`EXTRACTED`, ou `INFERRED` com a pontuação) e o lugar do uso (`arquivo:linha`). Junta o `get_node` e o `get_neighbors` do MCP `graphify`, com o mesmo filtro de ruído do `code_impact` (sem bibliotecas externas, referências sem arquivo e `.specify/`; `include_noise` os inclui, e a resposta diz quantas arestas de ruído ficaram de fora). `target`: nome do símbolo (`em_segundo_plano`), `arquivo::símbolo` (`src-tauri/src/notas.rs::em_segundo_plano`), id do nó ou caminho de arquivo (vale o nó do arquivo). Nome que existe em mais de um arquivo (ou várias vezes no mesmo) é recusado com a lista dos rivais e o id de cada um: repita com `arquivo::símbolo` ou com o id. O texto não precisa ser exato: o prefixo vale quando só um nó o tem; um texto que só aparece dentro de outros nomes devolve a lista como \"quase acerto\". `relation` filtra as arestas pela relação (contém o texto, sem diferenciar maiúsculas); sem arestas com ela, a resposta lista as relações que o nó tem. O grafo localiza, mas o arquivo real é a verdade: avisa quando o arquivo do nó mudou depois do grafo. Para o que quebra se o símbolo mudar, use `code_impact`; para a ligação entre dois pontos, `code_path`.",
+    "categoria": "codigo",
+    "efeito": "leitura",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Símbolo, `arquivo::símbolo`, id do nó ou caminho de arquivo (relativo à raiz do repositório ou absoluto)."
+        },
+        "path": {
+          "type": "string",
+          "description": "Repositório: caminho de qualquer pasta ou arquivo dentro dele, nome do projeto ou caminho do .graphify (opcional quando só há um repositório conhecido)."
+        },
+        "relation": {
+          "type": "string",
+          "description": "Filtra as arestas pela relação: contém este texto (ex.: `calls`, `import`). Sem diferenciar maiúsculas."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Máximo de arestas listadas por sentido, entrada e saída (padrão 40)."
+        },
+        "include_noise": {
+          "type": "boolean",
+          "description": "Inclui bibliotecas externas, referências sem arquivo e .specify/ (padrão false)."
+        }
+      },
+      "required": [
+        "target"
+      ]
+    }
+  },
+  {
+    "id": "code_path",
+    "modulo": "ai-ecosystem-codigo",
+    "titulo": "Caminho mais curto entre dois pontos do grafo",
+    "resumo": "Acha o caminho mais curto entre dois símbolos ou arquivos do grafo, com a relação e a confiança de cada salto",
+    "descricao": "Use para saber COMO dois pontos do código se ligam (ex.: da tela ao comando, de um módulo a outro): devolve o caminho mais curto no grafo do Graphify, salto a salto, com a relação (`calls`, `imports_from`...) e a confiança de cada um, e no fim a confiança do caminho (a do salto mais fraco). Segue a direção em que o Graphify gravou as arestas (quem chama aponta para quem é chamado); `undirected: true` ignora a direção. Busca em largura com limite de 8 saltos; entre caminhos de mesmo tamanho escolhe o que passa por menos nós sem arquivo (quase sempre um import de biblioteca) e, no empate, o de maior confiança. Os nós de ruído (bibliotecas externas, referências sem arquivo e `.specify/`) não servem de passagem, como no `code_impact`; `include_noise` os permite, e quando só existe caminho por eles a resposta avisa. `from` e `to` aceitam o mesmo que o `target` da `code_node`: símbolo, `arquivo::símbolo`, id do nó ou caminho de arquivo; nome ambíguo é recusado com a lista dos rivais. Sem caminho (ou com mais de 8 saltos) não é erro: a resposta diz e sugere `undirected`.",
+    "categoria": "codigo",
+    "efeito": "leitura",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "description": "Ponto de partida: símbolo, `arquivo::símbolo`, id do nó ou caminho de arquivo."
+        },
+        "to": {
+          "type": "string",
+          "description": "Ponto de chegada: símbolo, `arquivo::símbolo`, id do nó ou caminho de arquivo."
+        },
+        "path": {
+          "type": "string",
+          "description": "Repositório: caminho de qualquer pasta ou arquivo dentro dele, nome do projeto ou caminho do .graphify (opcional quando só há um repositório conhecido)."
+        },
+        "undirected": {
+          "type": "boolean",
+          "description": "Ignora a direção das arestas (padrão false: segue quem chama quem)."
+        },
+        "include_noise": {
+          "type": "boolean",
+          "description": "Permite passar por bibliotecas externas, referências sem arquivo e .specify/ (padrão false)."
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    }
+  },
+  {
+    "id": "code_impact",
+    "modulo": "ai-ecosystem-codigo",
+    "titulo": "Impacto de mudança no código",
+    "resumo": "O que pode quebrar se um símbolo ou arquivo mudar: quem chama, importa ou referencia, a interface que chama o comando Tauri, os testes e os usos fora do grafo",
+    "descricao": "Use ANTES de mudar a assinatura, o tipo ou o comportamento de uma função, struct, comando Tauri ou arquivo. Lê o grafo do Graphify (graphify-out/graph.json) do repositório, achado sozinho pelas Pastas de Projeto ou pelo .graphify do cofre (passe `path` só se houver mais de um). Faz a travessia reversa (calls, imports, references, implements...) até `depth` níveis, sem bibliotecas externas nem referências sem arquivo; atravessa as pontes Tauri (o `invoke(\"x\")` da interface que chama o `#[tauri::command] fn x`); separa os testes que passam pelo alvo; e busca o nome no código real para mostrar usos que o grafo não ligou. Avisa se o grafo está desatualizado ou se o arquivo do alvo mudou depois dele. `target`: nome do símbolo (`em_segundo_plano`), `arquivo::símbolo` (`src-tauri/src/notas.rs::em_segundo_plano`), id do nó ou caminho de arquivo (todos os símbolos dele). Nome ambíguo devolve a lista de candidatos no formato `arquivo::símbolo`. Resposta em texto agrupado por arquivo, com linha, relação e nível.",
+    "categoria": "codigo",
+    "efeito": "leitura",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Símbolo, `arquivo::símbolo`, id do nó ou caminho de arquivo (relativo à raiz do repositório ou absoluto)."
+        },
+        "path": {
+          "type": "string",
+          "description": "Repositório: caminho de qualquer pasta ou arquivo dentro dele, nome do projeto ou caminho do .graphify (opcional quando só há um repositório conhecido; funciona também sem grafo)."
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6,
+          "description": "Níveis da travessia reversa (padrão 2)."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Máximo de impactados listados (padrão 80)."
+        },
+        "all_matches": {
+          "type": "boolean",
+          "description": "Com nome ambíguo, analisa todos os candidatos em vez de pedir para escolher (padrão false)."
+        },
+        "include_noise": {
+          "type": "boolean",
+          "description": "Inclui bibliotecas externas, referências sem arquivo e .specify/ (padrão false)."
+        },
+        "search_code": {
+          "type": "boolean",
+          "description": "Busca o nome no código real para achar usos fora do grafo (padrão true)."
+        }
+      },
+      "required": [
+        "target"
+      ]
+    }
+  },
+  {
+    "id": "code_graph_status",
+    "modulo": "ai-ecosystem-codigo",
+    "titulo": "Situação do grafo de código",
+    "resumo": "Acha o grafo do Graphify do repositório e diz se está em dia com o código (commit, arquivos mudados, extração pendente)",
+    "descricao": "Primeira chamada antes de usar o grafo de um repositório. Acha o graphify-out/graph.json sozinho (Pastas de Projeto e arquivos .graphify do cofre; passe `path` com um caminho dentro do repositório, o nome do projeto ou o .graphify quando houver mais de um) e compara o commit do build com o HEAD, lista os arquivos de código mudados depois do grafo (commitados ou não) e o aviso .needs_update de extração semântica pendente. Mostra contagens de nós, arestas e ruído (bibliotecas externas e referências sem arquivo) e a situação da última atualização pedida por code_graph_update.",
+    "categoria": "codigo",
+    "efeito": "leitura",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Repositório: caminho dentro dele, nome do projeto ou caminho do .graphify (opcional)."
+        }
+      }
+    }
+  },
+  {
+    "id": "code_tauri_links",
+    "modulo": "ai-ecosystem-codigo",
+    "titulo": "Pontes interface ↔ comandos Tauri",
+    "resumo": "Liga cada invoke(\"x\") do TypeScript ao #[tauri::command] fn x do Rust e lista os soltos dos dois lados",
+    "descricao": "Lê o código atual (não depende do grafo nem de ele estar em dia) e liga as chamadas `invoke(\"x\")` da interface aos comandos `#[tauri::command] fn x` do Rust, ligação que o Graphify não faz. Lista os pares ligados (comando <- arquivos:linhas do invoke), os invoke sem comando correspondente (removido, renomeado ou de plugin) e os comandos sem invoke (chamados por evento, janela ou mortos). `command` filtra por trecho do nome; `only_unmatched` mostra só os soltos.",
+    "categoria": "codigo",
+    "efeito": "leitura",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Repositório: caminho dentro dele, nome do projeto ou caminho do .graphify (opcional)."
+        },
+        "command": {
+          "type": "string",
+          "description": "Filtra pelo trecho do nome do comando (opcional)."
+        },
+        "only_unmatched": {
+          "type": "boolean",
+          "description": "Mostra só invoke sem comando e comandos sem invoke (padrão false)."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Máximo de linhas por lista (padrão 60)."
+        }
+      }
+    }
+  },
+  {
+    "id": "code_graph_update",
+    "modulo": "ai-ecosystem-codigo",
+    "titulo": "Atualizar o grafo de código",
+    "resumo": "Atualiza o grafo do Graphify em segundo plano reextraindo só os arquivos de código mudados, por blocos (sem LLM)",
+    "descricao": "Atualiza o graphify-out/graph.json do repositório em segundo plano, com tempo-limite (padrão 20 min). Modo padrão `changed`: pega os arquivos de código mudados depois do grafo (git: commitados, não commitados e novos), agrupa por bloco (`crates/<nome>`, `src-tauri`, `ui/src/<pasta>`, até 40 arquivos) e reextrai bloco a bloco com a API do próprio Graphify, resolvendo contra os nós já gravados e reaproveitando as comunidades e os nomes (~1 min por bloco). `mode: \"full\"` roda `graphify update .` no repositório inteiro, que pode travar em repositórios grandes. Só código (AST, sem LLM); documentos e .pen continuam do último build semântico. Uma atualização por repositório de cada vez. Devolve na hora; acompanhe com code_graph_status. Grava só em graphify-out/ do repositório.",
+    "categoria": "codigo",
+    "efeito": "externo",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Repositório: caminho dentro dele, nome do projeto ou caminho do .graphify (opcional)."
+        },
+        "timeout_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120,
+          "description": "Tempo-limite em minutos (padrão 20)."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "changed",
+            "full"
+          ],
+          "description": "`changed` (padrão): só os arquivos mudados, por blocos. `full`: `graphify update .` no repositório inteiro."
+        }
+      }
+    }
+  },
+  {
+    "id": "code_search_report",
+    "modulo": "ai-ecosystem-codigo",
+    "titulo": "Relatório de acerto da busca de código",
+    "resumo": "Taxa de acerto real da `code_search`, medida nos logs das sessões (Claude Code e Antigravity): o que ela sugeriu contra o que o agente leu e editou depois, por período e por repositório",
+    "descricao": "Use para medir se a `code_search` está acertando, sem alterar nada. Lê (só leitura) os transcripts das sessões do Claude Code (~/.claude/projects, com os subagentes) e do Antigravity (~/.gemini/antigravity/brain) e, para o tempo e o erro de cada chamada, o banco do Inspector. Cruza os arquivos que cada chamada da `code_search` sugeriu (grupo editar) com os que o agente leu e editou depois dela, no mesmo repositório, até a próxima `code_search` do mesmo autor. Devolve: acerto (o agente editou ao menos um arquivo do editar) entre as chamadas com edição de código; recall (arquivos de código editados que estavam no editar) e precisão (arquivos do editar que foram editados); quantas chamadas foram seguidas de leitura ou edição de um candidato; as mesmas taxas por repositório, por período (dia, semana ou mês) e por agente; e a lista das chamadas sem acerto (pedido, o que veio no editar, o que o agente editou). O Inspector não guarda a resposta das tools: a lista de candidatos de cada chamada vem do transcript da sessão. Sem chamadas da `code_search` nas sessões do período, o relatório diz isso. Limites: chamadas em lote do `tools_run` e conversas só no banco do Antigravity não entram; edições feitas por comando de shell não contam. Padrão: últimos 30 dias, por semana, todos os repositórios.",
+    "categoria": "codigo",
+    "efeito": "leitura",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "since": {
+          "type": "string",
+          "description": "Início do período: AAAA-MM-DD (UTC) ou RFC 3339. Padrão: `days` dias antes de `until` (ou de agora)."
+        },
+        "until": {
+          "type": "string",
+          "description": "Fim do período: AAAA-MM-DD (até o fim do dia, UTC) ou RFC 3339. Padrão: agora."
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Tamanho do período em dias quando `since` não vem (padrão 30)."
+        },
+        "group_by": {
+          "type": "string",
+          "enum": [
+            "day",
+            "week",
+            "month"
+          ],
+          "description": "Como dividir o período na tabela (padrão week)."
+        },
+        "repository": {
+          "type": "string",
+          "description": "Filtra por um trecho do caminho do repositório (sem diferenciar maiúsculas nem a direção das barras)."
+        },
+        "agent": {
+          "type": "string",
+          "enum": [
+            "claude",
+            "antigravity"
+          ],
+          "description": "Só as sessões desse agente (padrão: os dois)."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Máximo de chamadas sem acerto listadas no texto (padrão 20)."
+        }
+      }
+    }
+  }
+]

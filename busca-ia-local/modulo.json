@@ -1,0 +1,13 @@
+{
+  "id": "busca-ia-local",
+  "nome": "Busca com IA local",
+  "versao": "0.1.0",
+  "descricao": "Pergunta em linguagem natural com um modelo que roda neste computador.",
+  "protocolo": 1,
+  "executavel": "modulo-busca.exe",
+  "inicio": "demanda",
+  "tem_tools_ia": false,
+  "capacidades": ["cofre.leitura", "busca.consultar", "logs.escrita_ia_local", "ui.slot"],
+  "ui": { "slots": ["destaque_interface"] },
+  "tools": []
+}

@@ -1,0 +1,1117 @@
+[
+ {
+  "id": "CS-01",
+  "ticket": "AIE-65",
+  "repo": "AI Ecosystem",
+  "pedido": "No modal do ticket do Kanban o título fica cortado e deslocado quando eu edito: o campo do título não acompanha a altura do texto, principalmente quando o título é longo e quebra em mais de uma linha, e não se ajusta quando a largura da coluna muda.",
+  "termos": [
+   "kanban",
+   "ticket",
+   "titulo",
+   "title",
+   "altura",
+   "height",
+   "textarea",
+   "modal",
+   "autoajustar",
+   "resize"
+  ],
+  "editar": [
+   "ui/src/telas/kanban/ticket/ModalTicket.tsx"
+  ],
+  "teste": [],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-02",
+  "ticket": "AIE-66",
+  "repo": "AI Ecosystem",
+  "pedido": "Adicionar uma barra de rolagem discreta no Kanban que só aparece quando passa o mouse em cima dela",
+  "termos": [
+   "kanban",
+   "scrollbar",
+   "barra_rolagem",
+   "rolagem",
+   "overflow",
+   "hover",
+   "scroll",
+   "coluna",
+   "estilos"
+  ],
+  "editar": [
+   "ui/src/telas/kanban/board/ColunaKanban.tsx",
+   "ui/src/telas/kanban/board/VisaoBoard.tsx"
+  ],
+  "teste": [
+   "ui/src/telas/kanban/board/rolagem.test.ts"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-03",
+  "ticket": "AIE-50",
+  "repo": "AI Ecosystem",
+  "pedido": "Capacidade de Reordenar os ícones da barra lateral. Quero que seja possível reordenar os ícones dessa barra lateral",
+  "termos": [
+   "sidebar",
+   "barra_lateral",
+   "BarraModulos",
+   "reordenar",
+   "ordem",
+   "drag",
+   "arrastar",
+   "icones",
+   "modulos",
+   "casca"
+  ],
+  "editar": [
+   "crates/core/src/config.rs",
+   "crates/core/src/servico.rs",
+   "src-tauri/src/lib.rs",
+   "ui/src/api.ts",
+   "ui/src/casca/BarraModulos.tsx",
+   "ui/src/casca/Casca.tsx",
+   "ui/src/estilos/casca.css"
+  ],
+  "teste": [
+   "crates/logs/tests/modulo.rs",
+   "crates/scripts/tests/modulo.rs",
+   "crates/templates/tests/datas.rs",
+   "crates/templates/tests/modulo.rs",
+   "ui/src/casca/ordemModulos.test.ts"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-04",
+  "ticket": "AIE-49",
+  "repo": "AI Ecosystem",
+  "pedido": "Melhorar a UI UX da feature de proposta de edição em notas do cofre. Quero que o card de edição proposta fique na lateral das notas. Aplica a skill de design levando em consideração, layout e também micro interações",
+  "termos": [
+   "proposta",
+   "propor_edicao",
+   "edicao",
+   "diff",
+   "nota",
+   "card",
+   "lateral",
+   "painel",
+   "editor",
+   "aceitar",
+   "recusar"
+  ],
+  "editar": [
+   "ui/src/editor/EditorNota.tsx",
+   "ui/src/editor/proposta.ts",
+   "ui/src/estilos/editor.css"
+  ],
+  "teste": [
+   "ui/src/editor/proposta.test.ts"
+  ],
+  "nao_existe_no_head": [
+   "ui/src/editor/BannerProposta.tsx"
+  ]
+ },
+ {
+  "id": "CS-05",
+  "ticket": "AIE-56",
+  "repo": "AI Ecosystem",
+  "pedido": "Adicionar nos tickets do Kanban um campo chamado \"Contexto e Regras\" que ficará logo abaixo da descrição, será um campo de parágrafo e que deverá ter uma legenda de descrição que explica pra que serve o campo e como a informação desse campo deve ser usada (Essa legenda deve estar no markdown dos ticket e também deve ser retornada pelas tools de Kanban.",
+  "termos": [
+   "contexto_regras",
+   "context_rules",
+   "contexto",
+   "regras",
+   "ticket",
+   "kanban",
+   "descricao",
+   "legenda",
+   "markdown",
+   "campo"
+  ],
+  "editar": [
+   "crates/kanban/src/edicoes.rs",
+   "crates/kanban/src/ferramentas.rs",
+   "crates/kanban/src/lib.rs",
+   "crates/kanban/src/servico.rs",
+   "crates/kanban/src/ticket.rs",
+   "crates/kanban/src/tipos.rs",
+   "ui/src/telas/kanban/acoesKanban.ts",
+   "ui/src/telas/kanban/apiKanban.ts",
+   "ui/src/telas/kanban/ticket/ModalTicket.tsx"
+  ],
+  "teste": [
+   "crates/kanban/tests/contexto_regras.rs",
+   "crates/kanban/tests/servico_leitura.rs",
+   "ui/src/telas/kanban/acoesKanban.test.ts",
+   "ui/src/telas/kanban/ticket/contextoRegras.test.ts"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-06",
+  "ticket": "AIE-54",
+  "repo": "AI Ecosystem",
+  "pedido": "Expor mais tools por default no MCP. Expor algumas tools por default, tools de kanban, tools da atlassian mais usadas, propor edição de notas, tools das notas de foco, tool de criação de notas via template e etc.",
+  "termos": [
+   "tools",
+   "expostas",
+   "default",
+   "mcp",
+   "kanban",
+   "atlassian",
+   "jira",
+   "propor_edicao_nota",
+   "template",
+   "focus",
+   "sticky",
+   "ferramentas"
+  ],
+  "editar": [
+   "crates/core/src/catalogo.rs",
+   "crates/core/src/documentacao.rs",
+   "crates/core/src/porteiro.rs",
+   "crates/core/src/unificacao.rs"
+  ],
+  "teste": [
+   "crates/core/tests/porteiro.rs",
+   "crates/sticky/tests/tools_mcp.rs"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-07",
+  "ticket": "AIE-46",
+  "repo": "AI Ecosystem",
+  "pedido": "Enxugar retorno das tools de escrita do ai-kanban com JSON minificado.",
+  "termos": [
+   "kanban",
+   "retorno",
+   "enxuto",
+   "minificado",
+   "json",
+   "detalhe",
+   "resposta",
+   "tools",
+   "escrita",
+   "mcp"
+  ],
+  "editar": [
+   "crates/kanban/src/ferramentas.rs"
+  ],
+  "teste": [
+   "crates/kanban/tests/edicao_simultanea.rs",
+   "crates/kanban/tests/modulo.rs"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-08",
+  "ticket": "AIE-73",
+  "repo": "AI Ecosystem",
+  "pedido": "Ao abrir um arquivo HTML, ele sempre abre o app dividido meio a meio, quero que quando eu abrir um HTML e selecionar \"Prévia\" uma vez em um arquivo fique salva essa decisão e na próxima vez que eu abrir um HTML ele vai renderizar o arquivo direto numa prévia",
+  "termos": [
+   "html",
+   "previa",
+   "preview",
+   "split",
+   "dividido",
+   "preferencia",
+   "salvar",
+   "arquivos",
+   "visualizador",
+   "renderizar"
+  ],
+  "editar": [
+   "ui/src/arquivos/EditorTexto.tsx"
+  ],
+  "teste": [
+   "ui/src/arquivos/modoHtml.test.ts"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-09",
+  "ticket": "AIE-48",
+  "repo": "AI Ecosystem",
+  "pedido": "Melhorar as animações de IA no kanban. Quero que ao utilizar uma tool de mudança de status, comentários e as outras tools quero que as animações que realçam os cards fiquem por mais tempo e também que haja outras animações. Se um ticket estiver em tratativa por um subagente, manter a animação até o log daquele subagente constar como finalizado, usando o log dos agentes como trigger.",
+  "termos": [
+   "kanban",
+   "animacao",
+   "realce",
+   "destaque",
+   "highlight",
+   "card",
+   "subagente",
+   "log",
+   "agentes",
+   "atividade",
+   "ia",
+   "pulso"
+  ],
+  "editar": [
+   "crates/logs/src/lib.rs",
+   "src-tauri/src/kanban.rs",
+   "src-tauri/src/lib.rs",
+   "ui/src/estilos/kanban.css",
+   "ui/src/telas/kanban/TelaQuadro.tsx",
+   "ui/src/telas/kanban/apiKanban.ts",
+   "ui/src/telas/kanban/board/CardKanban.tsx",
+   "ui/src/telas/kanban/board/VisaoBoard.tsx",
+   "ui/src/telas/kanban/identidadeAgente.ts",
+   "ui/src/telas/kanban/ticket/PainelComentarios.tsx"
+  ],
+  "teste": [
+   "ui/src/telas/kanban/atividadeIa.test.ts"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-10",
+  "ticket": "AIE-9",
+  "repo": "AI Ecosystem",
+  "pedido": "Faz o app do cofre indexar todos os arquivos do computador para poder usar o AI Search foram do cofre também. Poder selecionar quais pastas do computador serão indexadas no cofre.",
+  "termos": [
+   "indexar",
+   "indexacao",
+   "pastas",
+   "index",
+   "busca",
+   "scope",
+   "indexed",
+   "computador",
+   "configuracoes",
+   "pasta_indexada"
+  ],
+  "editar": [
+   "crates/core/src/config.rs",
+   "crates/core/src/erros.rs",
+   "crates/core/src/servico.rs",
+   "crates/core/src/unificacao.rs",
+   "crates/index/src/lib.rs",
+   "crates/index/src/servico.rs",
+   "crates/index/src/tabela.rs",
+   "crates/index/src/tools.rs",
+   "crates/index/src/universal.rs",
+   "src-tauri/src/lib.rs",
+   "ui/src/api.ts",
+   "ui/src/casca/modulos.ts",
+   "ui/src/casca/secoesConfiguracao.ts",
+   "ui/src/estilos/base.css",
+   "ui/src/telas/Configuracoes.tsx"
+  ],
+  "teste": [
+   "crates/logs/tests/modulo.rs",
+   "crates/scripts/tests/modulo.rs",
+   "crates/templates/tests/datas.rs",
+   "crates/templates/tests/modulo.rs",
+   "ui/src/telas/configuracoes/pastasIndexadas.test.ts"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-11",
+  "ticket": "DEVAT-75",
+  "repo": "Timesheet Reports",
+  "pedido": "Exibição de horas por mês. Ver as horas de um período longo em colunas por mês, com totais coerentes e drill-down na célula. O seletor Agrupar por tempo já existe (escondido em Opções avançadas): a história valida o que existe e fecha as lacunas.",
+  "termos": [
+   "month",
+   "monthly",
+   "groupByTime",
+   "timeGroup",
+   "period",
+   "column",
+   "drilldown",
+   "total",
+   "grouping",
+   "advanced",
+   "worklog"
+  ],
+  "editar": [
+   "src/custom-ui/components/FilterBar.tsx",
+   "src/custom-ui/components/TimesheetGrid.tsx",
+   "src/custom-ui/global-page/App.tsx",
+   "src/custom-ui/logic/periodGrouping.ts"
+  ],
+  "teste": [
+   "src/frontend/__tests__/filterBarShortcuts.test.tsx",
+   "src/frontend/__tests__/monthlyGrouping.test.tsx"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-12",
+  "ticket": "DEVAT-79",
+  "repo": "Timesheet Reports",
+  "pedido": "Campo summary quebra a linha de forma indesejada. Ao agrupar por item (chave + summary), o rótulo longo do summary quebra o layout da grade; corrigir com largura controlada, ellipsis e texto completo em tooltip, sem afetar agregação nem exportação.",
+  "termos": [
+   "summary",
+   "ellipsis",
+   "tooltip",
+   "truncate",
+   "wrap",
+   "groupBy",
+   "issue",
+   "grid",
+   "label",
+   "column",
+   "width"
+  ],
+  "editar": [
+   "src/custom-ui/components/TimesheetGrid.tsx",
+   "src/custom-ui/styles/atlassian.css"
+  ],
+  "teste": [
+   "src/frontend/__tests__/summaryLabel.test.tsx"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-13",
+  "ticket": "DEVAT-80",
+  "repo": "Timesheet Reports",
+  "pedido": "Campo de agrupamento removido ou fora de ordem gera resultado inválido. Remover campo de agrupamento ou mudar a ordem (ex.: user depois de outro campo) gera resultado inválido; nunca exibir resultado inválido.",
+  "termos": [
+   "groupBy",
+   "grouping",
+   "fields",
+   "order",
+   "user",
+   "invalid",
+   "validation",
+   "remove",
+   "reorder",
+   "normalize"
+  ],
+  "editar": [
+   "src/custom-ui/components/SearchableFieldDropdown.tsx",
+   "src/custom-ui/components/TimesheetGrid.tsx",
+   "src/custom-ui/global-page/App.tsx",
+   "src/custom-ui/i18n/pt-BR.ts",
+   "src/frontend/logic/aggregation.ts"
+  ],
+  "teste": [
+   "src/frontend/__tests__/fieldNames.test.tsx",
+   "src/frontend/__tests__/groupingOrder.test.tsx",
+   "src/frontend/__tests__/hierarchicalGrouping.test.tsx",
+   "src/frontend/__tests__/i18nAndRefinements.test.ts",
+   "src/frontend/__tests__/summaryLabel.test.tsx"
+  ],
+  "nao_existe_no_head": [
+   "src/custom-ui/i18n/pt-BR.ts"
+  ]
+ },
+ {
+  "id": "CS-14",
+  "ticket": "DEVAT-77",
+  "repo": "Timesheet Reports",
+  "pedido": "Elevar o limite de agrupamento e combinar 3 filtros. Agrupar por 3 campos com grade e exportação alinhadas, persistência da seleção e limite informado.",
+  "termos": [
+   "groupBy",
+   "limit",
+   "MAX_GROUP",
+   "levels",
+   "export",
+   "persist",
+   "selection",
+   "grid",
+   "fields",
+   "filters",
+   "preferences"
+  ],
+  "editar": [
+   "src/custom-ui/components/SearchableFieldDropdown.tsx",
+   "src/custom-ui/global-page/App.tsx",
+   "src/custom-ui/i18n/pt-BR.ts",
+   "src/custom-ui/logic/groupFields.ts",
+   "src/custom-ui/logic/xlsx.ts",
+   "src/frontend/logic/csv.ts",
+   "src/frontend/logic/pdf.ts"
+  ],
+  "teste": [
+   "src/frontend/__tests__/groupingExport.test.tsx"
+  ],
+  "nao_existe_no_head": [
+   "src/custom-ui/i18n/pt-BR.ts"
+  ]
+ },
+ {
+  "id": "CS-15",
+  "ticket": "DEVAT-89",
+  "repo": "Timesheet Reports",
+  "pedido": "Renomear dimensão de agrupamento de 'User' para 'Worklog Author'",
+  "termos": [
+   "user",
+   "author",
+   "worklogAuthor",
+   "Worklog Author",
+   "label",
+   "i18n",
+   "locales",
+   "groupBy",
+   "rename",
+   "dimension"
+  ],
+  "editar": [
+   "src/custom-ui/logic/fieldNames.ts",
+   "src/frontend/logic/sampleData.ts",
+   "src/frontend/testFixtures/jiraFields.ts"
+  ],
+  "teste": [
+   "src/frontend/__tests__/fieldLabels.test.tsx",
+   "src/frontend/__tests__/fieldNames.test.tsx",
+   "src/frontend/__tests__/groupingExport.test.tsx",
+   "src/frontend/__tests__/groupingOrder.test.tsx",
+   "src/frontend/__tests__/hierarchicalGrouping.test.tsx",
+   "src/frontend/__tests__/i18nAndRefinements.test.ts",
+   "src/frontend/__tests__/summaryLabel.test.tsx"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-16",
+  "ticket": "DEVAT-93",
+  "repo": "Timesheet Reports",
+  "pedido": "Mudar a posição do campo \"Agrupamento temporal\". Agrupar Por e Agrupamento temporal lado a lado na mesma linha. Reordenar por drag and drop com renumeração. Label 'Agrupar Por' sem caixa alta e sem '(X/3 níveis selecionados)'.",
+  "termos": [
+   "groupBy",
+   "timeGrouping",
+   "dragDrop",
+   "drag",
+   "reorder",
+   "levels",
+   "label",
+   "layout",
+   "advanced",
+   "i18n",
+   "renumber"
+  ],
+  "editar": [
+   "src/custom-ui/components/FilterBar.tsx",
+   "src/custom-ui/components/SearchableFieldDropdown.tsx",
+   "src/custom-ui/global-page/App.tsx",
+   "src/custom-ui/i18n/pt-BR.ts",
+   "src/custom-ui/styles/atlassian.css"
+  ],
+  "teste": [
+   "src/frontend/__tests__/groupByDnd.test.tsx",
+   "src/frontend/__tests__/groupOrder.test.ts"
+  ],
+  "nao_existe_no_head": [
+   "src/custom-ui/i18n/pt-BR.ts"
+  ]
+ },
+ {
+  "id": "CS-17",
+  "ticket": "DEVAT-94",
+  "repo": "Timesheet Reports",
+  "pedido": "Ajustar coloração das bordas do app na versão light mode",
+  "termos": [
+   "border",
+   "light",
+   "theme",
+   "css",
+   "colors",
+   "tokens",
+   "styles",
+   "darkMode",
+   "borderColor",
+   "variables"
+  ],
+  "editar": [
+   "src/custom-ui/styles/atlassian.css"
+  ],
+  "teste": [
+   "src/frontend/__tests__/designTokens.test.ts"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-18",
+  "ticket": "DEVAT-98",
+  "repo": "Timesheet Reports",
+  "pedido": "Corrigir o erro em que o App só busca até 100 tickets",
+  "termos": [
+   "maxResults",
+   "pagination",
+   "nextPageToken",
+   "search",
+   "jql",
+   "issues",
+   "100",
+   "limit",
+   "fetch",
+   "startAt",
+   "paginate"
+  ],
+  "editar": [
+   "src/custom-ui/global-page/App.tsx",
+   "src/custom-ui/i18n/pt-BR.ts",
+   "src/resolvers/index.ts",
+   "src/resolvers/jira.ts",
+   "src/resolvers/rovo.ts",
+   "src/types/domain.ts"
+  ],
+  "teste": [
+   "src/frontend/__tests__/worklogChunks.test.ts",
+   "src/resolvers/__tests__/index.test.ts"
+  ],
+  "nao_existe_no_head": [
+   "src/custom-ui/i18n/pt-BR.ts",
+   "src/resolvers/rovo.ts"
+  ]
+ },
+ {
+  "id": "CS-19",
+  "ticket": "DEVAT-83",
+  "repo": "Timesheet Reports",
+  "pedido": "Atalhos de JQL guiados e consulta por projeto",
+  "termos": [
+   "jql",
+   "shortcuts",
+   "guided",
+   "project",
+   "query",
+   "builder",
+   "filter",
+   "projectKey",
+   "suggestion",
+   "autocomplete"
+  ],
+  "editar": [
+   "src/custom-ui/components/FilterBar.tsx",
+   "src/custom-ui/components/icons/index.tsx",
+   "src/custom-ui/global-page/App.tsx",
+   "src/custom-ui/i18n/pt-BR.ts",
+   "src/custom-ui/styles/atlassian.css",
+   "src/resolvers/index.ts",
+   "src/resolvers/jira.ts",
+   "src/types/domain.ts"
+  ],
+  "teste": [
+   "src/frontend/__tests__/basicFields.test.ts",
+   "src/frontend/__tests__/basicFilterApp.test.tsx",
+   "src/frontend/__tests__/basicFilterBar.test.tsx",
+   "src/frontend/__tests__/basicFilterFields.test.tsx",
+   "src/frontend/__tests__/filterBarShortcuts.test.tsx",
+   "src/frontend/__tests__/jiraSavedFilters.test.tsx",
+   "src/frontend/__tests__/jqlBuilder.test.ts",
+   "src/frontend/__tests__/savedFiltersApp.test.tsx",
+   "src/resolvers/__tests__/jqlOptions.test.ts"
+  ],
+  "nao_existe_no_head": [
+   "src/custom-ui/i18n/pt-BR.ts"
+  ]
+ },
+ {
+  "id": "CS-20",
+  "ticket": "DEVAT-81",
+  "repo": "Timesheet Reports",
+  "pedido": "Filtros salvos e atalhos mais simples",
+  "termos": [
+   "savedFilters",
+   "saved",
+   "filters",
+   "shortcuts",
+   "presets",
+   "favorites",
+   "jql",
+   "storage",
+   "preferences",
+   "simple"
+  ],
+  "editar": [
+   "src/custom-ui/components/FilterBar.tsx",
+   "src/custom-ui/components/SavedJqlModal.tsx",
+   "src/custom-ui/global-page/App.tsx",
+   "src/custom-ui/i18n/pt-BR.ts",
+   "src/custom-ui/styles/atlassian.css",
+   "src/resolvers/config.ts",
+   "src/resolvers/index.ts",
+   "src/types/domain.ts"
+  ],
+  "teste": [
+   "src/frontend/__tests__/analyticsAndGoals.test.tsx",
+   "src/frontend/__tests__/jiraSavedFilters.test.tsx",
+   "src/frontend/__tests__/savedFiltersApp.test.tsx",
+   "src/resolvers/__tests__/index.test.ts",
+   "src/resolvers/__tests__/savedFilters.test.ts"
+  ],
+  "nao_existe_no_head": [
+   "src/custom-ui/i18n/pt-BR.ts"
+  ]
+ },
+ {
+  "id": "CS-21",
+  "ticket": "AIE-45",
+  "repo": "AI Ecosystem",
+  "pedido": "Support surgical patch and frontmatter editing in the notes edit-proposal tool. Today the agent has to send the whole text of a note to propose an edit, which costs a lot of output tokens on long notes. Allow proposing edits by sending only the replaced snippets (or a line range), and changing frontmatter properties (set, remove, rename) without sending the body of the note.",
+  "termos": [
+   "propor_edicao_nota",
+   "proposta",
+   "edicao",
+   "patch",
+   "trecho",
+   "substituir",
+   "linhas",
+   "frontmatter",
+   "propriedades",
+   "nota",
+   "propose edit",
+   "yaml"
+  ],
+  "editar": [
+   "crates/notas/src/lib.rs",
+   "crates/notas/src/modulo.rs",
+   "crates/notas/src/propostas.rs",
+   "crates/notas/src/propriedades.rs"
+  ],
+  "teste": [
+   "crates/notas/tests/modulo.rs"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-22",
+  "ticket": "AIE-44",
+  "repo": "AI Ecosystem",
+  "pedido": "Add a token estimate and the average response size to the Inspector, and expose the response size limit in the settings screen. The Inspector and the per-tool usage table (last 30 days) should show the total and average size of the responses and an estimated token count. The user should be able to change the response limit from the UI, with a minimum value and an immediate effect on pagination.",
+  "termos": [
+   "inspector",
+   "uso",
+   "tokens",
+   "estimativa",
+   "tamanho",
+   "resposta",
+   "limite_resposta",
+   "configuracoes",
+   "media",
+   "bytes",
+   "paginacao",
+   "token estimate"
+  ],
+  "editar": [
+   "crates/core/src/compartilhado.rs",
+   "crates/core/src/config.rs",
+   "crates/core/src/erros.rs",
+   "crates/core/src/porteiro.rs",
+   "crates/core/src/servico.rs",
+   "crates/core/src/uso.rs",
+   "crates/index/src/servico.rs",
+   "src-tauri/src/lib.rs",
+   "ui/src/api.ts",
+   "ui/src/casca/secoesConfiguracao.ts",
+   "ui/src/formatos.ts",
+   "ui/src/telas/Inspector.tsx",
+   "ui/src/telas/configuracoes/cfgAgentes.tsx"
+  ],
+  "teste": [
+   "crates/core/tests/porteiro.rs",
+   "ui/src/formatos.test.ts",
+   "ui/src/telas/Inspector.test.ts",
+   "ui/src/telas/configuracoes/limiteResposta.test.ts"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-23",
+  "ticket": "AIE-53",
+  "repo": "AI Ecosystem",
+  "pedido": "The Environment Keys reference menu is missing: when I type {{basic:...}} in a note or in a Kanban ticket no list of tokens or groups shows up. Like in the Obsidian plugin, typing \"{{\" should list the secret types (basic, values, groups and the other authentication types). Groups have 3 levels {{N1:N2:N3}}: the type, then one of the registered variable groups, then the variables of that group.",
+  "termos": [
+   "placeholder",
+   "segredos",
+   "sugestoes",
+   "autocompletar",
+   "referencia",
+   "grupos",
+   "variaveis",
+   "environment keys",
+   "editor",
+   "menu",
+   "basic",
+   "niveis"
+  ],
+  "editar": [
+   "crates/vault/src/placeholders.rs",
+   "crates/vault/src/preparo.rs",
+   "crates/vault/src/servico.rs",
+   "crates/vault/src/sintaxe.rs",
+   "crates/vault/src/tools.rs",
+   "ui/src/arquivos/EditorTexto.tsx",
+   "ui/src/editor/PainelPropriedades.tsx",
+   "ui/src/editor/placeholdersAgrupamento.ts",
+   "ui/src/editor/wikilinks.ts",
+   "ui/src/estilos/editor.css",
+   "ui/src/telas/kanban/ticket/PainelComentarios.tsx",
+   "ui/src/telas/kanban/ticket/SecaoDescricao.tsx"
+  ],
+  "teste": [
+   "crates/vault/tests/sintaxe.rs",
+   "ui/src/editor/placeholdersAgrupamento.test.ts"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-24",
+  "ticket": "DEVAT-110",
+  "repo": "Timesheet Reports",
+  "pedido": "Hours approval by the project leader. The leader approves or rejects the hours logged by the team for a period; closed periods lock the worklogs; the approval status shows up in the reports and in the exports.",
+  "termos": [
+   "approval",
+   "approve",
+   "reject",
+   "leader",
+   "project settings",
+   "period",
+   "lock",
+   "worklog",
+   "status",
+   "queue",
+   "export",
+   "trigger"
+  ],
+  "editar": [
+   "src/custom-ui/admin-page/App.tsx",
+   "src/custom-ui/components/ExportModal.tsx",
+   "src/custom-ui/components/WorklogDetailsModal.tsx",
+   "src/custom-ui/components/icons/index.tsx",
+   "src/custom-ui/global-page/App.tsx",
+   "src/custom-ui/i18n/pt-BR.ts",
+   "src/custom-ui/logic/issueTimer.ts",
+   "src/custom-ui/logic/xlsx.ts",
+   "src/custom-ui/project-overview/App.tsx",
+   "src/custom-ui/project-settings/App.tsx",
+   "src/custom-ui/styles/atlassian.css",
+   "src/frontend/logic/csv.ts",
+   "src/frontend/logic/pdf.ts",
+   "src/index.ts",
+   "src/resolvers/config.ts",
+   "src/resolvers/index.ts",
+   "src/resolvers/issueTimer.ts",
+   "src/resolvers/jira.ts",
+   "src/resolvers/jiraRequest.ts",
+   "src/resolvers/worklogMutations.ts",
+   "src/types/domain.ts"
+  ],
+  "teste": [
+   "src/frontend/__tests__/approvalConfig.test.tsx",
+   "src/frontend/__tests__/approvalFlow.test.tsx",
+   "src/frontend/__tests__/approvalReports.test.tsx",
+   "src/resolvers/__tests__/approval.test.ts",
+   "src/resolvers/__tests__/approvalLock.test.ts",
+   "src/resolvers/__tests__/approvalPeriods.test.ts",
+   "src/resolvers/__tests__/approvalTrigger.test.ts",
+   "src/resolvers/__tests__/index.test.ts"
+  ],
+  "nao_existe_no_head": [
+   "src/custom-ui/i18n/pt-BR.ts"
+  ]
+ },
+ {
+  "id": "CS-25",
+  "ticket": "DEVAT-111",
+  "repo": "Timesheet Reports",
+  "pedido": "Approval screen adjustments. The \"Select all\" checkbox should move from the panel to the table header, people with more than one entry become a collapsed dropdown in the \"By person\" mode, and today's column should be marked on the grid.",
+  "termos": [
+   "approval",
+   "select all",
+   "checkbox",
+   "table header",
+   "dropdown",
+   "by person",
+   "group",
+   "today column",
+   "highlight",
+   "grid",
+   "approve all"
+  ],
+  "editar": [
+   "src/custom-ui/components/ApprovalList.tsx",
+   "src/custom-ui/styles/approval.css",
+   "src/custom-ui/styles/report.css"
+  ],
+  "teste": [
+   "src/frontend/__tests__/approvalFlow.test.tsx",
+   "src/frontend/__tests__/approvalI18n.test.tsx",
+   "src/frontend/__tests__/approvalList.test.tsx",
+   "src/frontend/__tests__/approvalMultiFilters.test.tsx",
+   "src/frontend/__tests__/approvalRedesign.test.tsx",
+   "src/frontend/__tests__/approvalReject.test.tsx"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-26",
+  "ticket": "DEVAT-112",
+  "repo": "Timesheet Reports",
+  "pedido": "Capacity Planner fixes. The teams list does not load (the teams API rejects large page sizes). The \"People and filters\" panel should show the filters in use as removable tags and always show \"Clear filters\". Add a \"Register absence\" button to the grid bar, and an \"Allocation | Absence\" switch in the creation dialogs that keeps the person and the period.",
+  "termos": [
+   "capacity",
+   "teams",
+   "page size",
+   "pagination",
+   "teamwork graph",
+   "filters",
+   "filter tags",
+   "clear filters",
+   "absence",
+   "allocation",
+   "switch",
+   "dialog"
+  ],
+  "editar": [
+   "src/custom-ui/components/capacity/AbsenceForm.tsx",
+   "src/custom-ui/components/capacity/AllocationForm.tsx",
+   "src/custom-ui/components/capacity/CapacityTab.tsx",
+   "src/custom-ui/styles/capacity.css",
+   "src/resolvers/teamworkGraph.ts",
+   "src/resolvers/testFixtures/capacityKit.ts"
+  ],
+  "teste": [
+   "src/frontend/__tests__/capacityUi.test.tsx",
+   "src/resolvers/__tests__/capacity.test.ts"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-27",
+  "ticket": "DEVAT-114",
+  "repo": "Timesheet Reports",
+  "pedido": "Recurring allocations in the Capacity Planner: weekly, monthly and yearly. A series every N weeks (on the chosen weekdays), months or years, ending on a date or after N occurrences. The hours per day apply to each occurrence, and the over-allocation warning lists the impacted days.",
+  "termos": [
+   "capacity",
+   "allocation",
+   "recurring",
+   "recurrence",
+   "series",
+   "weekly",
+   "monthly",
+   "yearly",
+   "occurrences",
+   "repeat",
+   "over-allocation",
+   "weekdays"
+  ],
+  "editar": [
+   "src/custom-ui/components/capacity/AllocationForm.tsx",
+   "src/custom-ui/components/capacity/AllocationTimeline.tsx",
+   "src/custom-ui/components/capacity/CapacityGrid.tsx",
+   "src/custom-ui/components/capacity/MySchedule.tsx",
+   "src/custom-ui/logic/capacityView.ts",
+   "src/custom-ui/styles/capacity.css",
+   "src/resolvers/capacity.ts",
+   "src/resolvers/capacitySql.ts",
+   "src/resolvers/capacityValidation.ts",
+   "src/shared/capacityCalc.ts",
+   "src/types/capacity.ts"
+  ],
+  "teste": [
+   "src/__tests__/capacityCalc.test.ts",
+   "src/frontend/__tests__/capacityUi.test.tsx",
+   "src/resolvers/__tests__/capacity.test.ts",
+   "src/resolvers/__tests__/capacitySql.test.ts"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-28",
+  "ticket": "DEVAT-121",
+  "repo": "Timesheet Reports",
+  "pedido": "Capacity Planner: hours projection, convertible into an allocation. A projection (person, period, hours per day or in the period, required name, optional note) is not linked to Jira, shows in a different color on the grid and does not count as allocated, over-allocation, planned vs. actual or hours bank. \"Convert to allocation\" opens the allocation form already filled in.",
+  "termos": [
+   "capacity",
+   "projection",
+   "convert",
+   "allocation",
+   "form",
+   "grid",
+   "person panel",
+   "period",
+   "hours per day",
+   "absence",
+   "entry kind",
+   "delete data"
+  ],
+  "editar": [
+   "src/custom-ui/components/capacity/AbsenceForm.tsx",
+   "src/custom-ui/components/capacity/AllocationForm.tsx",
+   "src/custom-ui/components/capacity/CapacityAdmin.tsx",
+   "src/custom-ui/components/capacity/CapacityGrid.tsx",
+   "src/custom-ui/components/capacity/CapacityTab.tsx",
+   "src/custom-ui/components/capacity/ChangeLogList.tsx",
+   "src/custom-ui/components/capacity/ConflictNotice.tsx",
+   "src/custom-ui/components/capacity/EntryKindSwitch.tsx",
+   "src/custom-ui/components/capacity/PersonPanel.tsx",
+   "src/custom-ui/logic/capacityApi.ts",
+   "src/custom-ui/logic/capacityView.ts",
+   "src/custom-ui/styles/capacity.css",
+   "src/resolvers/capacity.ts",
+   "src/resolvers/capacityRepository.ts",
+   "src/resolvers/capacitySql.ts",
+   "src/resolvers/index.ts",
+   "src/shared/capacityCalc.ts",
+   "src/types/capacity.ts"
+  ],
+  "teste": [
+   "src/frontend/__tests__/capacityProjection.test.tsx",
+   "src/frontend/__tests__/capacityView.test.ts",
+   "src/resolvers/__tests__/capacity.test.ts",
+   "src/resolvers/__tests__/capacityProjections.test.ts",
+   "src/resolvers/__tests__/capacitySql.test.ts"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-29",
+  "ticket": "DEVAT-121",
+  "repo": "Timesheet Reports",
+  "pedido": "Capacity is broken in production: the grid does not open after the deploy (\"database did not respond\") and the Atlassian Teams intermittently disappear from the list of teams.",
+  "termos": [
+   "capacity",
+   "grid",
+   "database",
+   "sql",
+   "migration",
+   "missing table",
+   "teams",
+   "teamwork graph",
+   "retry",
+   "last good read",
+   "error"
+  ],
+  "editar": [
+   "src/custom-ui/components/capacity/CapacityTab.tsx",
+   "src/resolvers/capacity.ts",
+   "src/resolvers/capacitySql.ts",
+   "src/resolvers/teamworkGraph.ts",
+   "src/resolvers/testFixtures/capacityKit.ts"
+  ],
+  "teste": [
+   "src/frontend/__tests__/capacityUi.test.tsx",
+   "src/resolvers/__tests__/capacity.test.ts",
+   "src/resolvers/__tests__/capacitySql.test.ts"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-30",
+  "ticket": "DEVAT-128",
+  "repo": "Timesheet Reports",
+  "pedido": "Report table improvements. Resizable columns (drag handle and arrow keys, minimum width of 60 px), a hyperlink to the Jira issue on the group rows when grouping by Issue (the click opens the issue without expanding the group), and swap the Analytics and Customers hours tabs on the global page.",
+  "termos": [
+   "report table",
+   "column",
+   "resize",
+   "drag handle",
+   "min width",
+   "issue link",
+   "hyperlink",
+   "group row",
+   "group by issue",
+   "tabs",
+   "tab order",
+   "global page"
+  ],
+  "editar": [
+   "src/custom-ui/components/TimesheetGrid.tsx",
+   "src/custom-ui/global-page/App.tsx",
+   "src/custom-ui/logic/globalTabs.ts",
+   "src/custom-ui/styles/atlassian.css",
+   "src/custom-ui/styles/report.css",
+   "src/frontend/logic/aggregation.ts"
+  ],
+  "teste": [
+   "src/frontend/__tests__/columnResizeAndIssueLink.test.tsx",
+   "src/frontend/__tests__/globalTabs.test.ts",
+   "src/frontend/__tests__/navigationLayout.test.tsx",
+   "src/frontend/__tests__/reportRedesign.test.tsx"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-31",
+  "ticket": "DEVAT-129",
+  "repo": "Timesheet Reports",
+  "pedido": "Contract Management: customers, contracts, monthly table, month closing and PDF.",
+  "termos": [
+   "contract",
+   "customer",
+   "client",
+   "monthly",
+   "month closing",
+   "pdf",
+   "hours bank",
+   "consumption",
+   "forecast",
+   "comments",
+   "contract form",
+   "tab"
+  ],
+  "editar": [
+   "src/custom-ui/global-page/App.tsx",
+   "src/custom-ui/logic/capacityApi.ts",
+   "src/custom-ui/logic/globalTabs.ts",
+   "src/custom-ui/styles/capacity.css",
+   "src/resolvers/capacity.ts",
+   "src/resolvers/capacityRepository.ts",
+   "src/resolvers/capacitySql.ts",
+   "src/resolvers/index.ts",
+   "src/types/capacity.ts"
+  ],
+  "teste": [
+   "src/__tests__/contractComments.test.ts",
+   "src/__tests__/contractMonths.test.ts",
+   "src/frontend/__tests__/contractDetail.test.tsx",
+   "src/frontend/__tests__/contractForms.test.tsx",
+   "src/frontend/__tests__/contractManagementUi.test.tsx",
+   "src/frontend/__tests__/contractMonths.test.tsx",
+   "src/frontend/__tests__/globalTabs.test.ts",
+   "src/frontend/__tests__/navigationLayout.test.tsx",
+   "src/frontend/__tests__/pdfContractClosing.test.ts",
+   "src/frontend/__tests__/reportRedesign.test.tsx",
+   "src/resolvers/__tests__/capacitySql.test.ts",
+   "src/resolvers/__tests__/contractConsumption.test.ts",
+   "src/resolvers/__tests__/contractManagement.test.ts",
+   "src/resolvers/__tests__/contractRepository.test.ts"
+  ],
+  "nao_existe_no_head": []
+ },
+ {
+  "id": "CS-32",
+  "ticket": "DEVAT-109",
+  "repo": "Timesheet Reports",
+  "pedido": "Work log timer in the Jira issue side panel. One timer per user and issue: start, pause, resume and stop. Stop opens the Log work form with the elapsed time rounded to the minute, the current user as author and the start of the first run; nothing below one minute is logged. A \"My timers\" tab lists the timers.",
+  "termos": [
+   "timer",
+   "worklog",
+   "log work",
+   "issue panel",
+   "start",
+   "pause",
+   "resume",
+   "stop",
+   "elapsed time",
+   "my timers",
+   "storage",
+   "permission"
+  ],
+  "editar": [
+   "build-custom-ui.js",
+   "src/custom-ui/components/icons/index.tsx",
+   "src/custom-ui/global-page/App.tsx",
+   "src/custom-ui/i18n/pt-BR.ts",
+   "src/custom-ui/styles/atlassian.css",
+   "src/resolvers/index.ts",
+   "src/types/domain.ts"
+  ],
+  "teste": [
+   "src/frontend/__tests__/issueTimer.test.tsx",
+   "src/frontend/__tests__/myTimers.test.tsx",
+   "src/resolvers/__tests__/issueTimer.test.ts"
+  ],
+  "nao_existe_no_head": [
+   "src/custom-ui/i18n/pt-BR.ts"
+  ]
+ }
+]

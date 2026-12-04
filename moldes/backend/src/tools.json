@@ -1,0 +1,217 @@
+[
+  {
+    "id": "create_note_from_template",
+    "modulo": "ai-templates",
+    "titulo": "Create note from template",
+    "resumo": "Cria uma nota no cofre a partir de um molde preenchido com JSON",
+    "descricao": "Fills a template with data and saves the note in the vault. Tables are aligned and escaped for you; images are saved in the vault's attachment folder and embedded. The note goes to the template's target_path unless you send target_path. If the file exists, the template's collision rule decides (incremental adds a number, overwrite replaces, error refuses). Images: send the absolute path of a local file instead of base64 whenever you can, because base64 costs many tokens. For long data you can write a JSON file into the vault and send data_file (data keys win over the file).",
+    "categoria": "Moldes",
+    "efeito": "cofre",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "string",
+          "description": "Id from list_templates."
+        },
+        "data": {
+          "type": "object",
+          "description": "Values of the template fields, keyed by field name (see get_template_schema). Tables: { \"headers\": [...], \"rows\": [[...]] } or a list of objects. Images: absolute path of a local file (preferred), name of a file already in the vault, or base64 (many tokens).",
+          "additionalProperties": true
+        },
+        "data_file": {
+          "type": "string",
+          "description": "Optional vault-relative path of a JSON file with the data."
+        },
+        "target_path": {
+          "type": "string",
+          "description": "Optional vault-relative path of the note (.md). Overrides the template's target_path. Can use {{ field }} values."
+        }
+      },
+      "required": [
+        "template_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "id": "create_template",
+    "modulo": "ai-templates",
+    "titulo": "Create template",
+    "resumo": "Cria ou substitui uma nota de molde na pasta de moldes",
+    "descricao": "Creates (or replaces, when the id exists) a template note in the templates folder, after checking it: the body must compile and every {{ variable }} it reads must be declared in fields. The body is Liquid, not Handlebars: {{ titulo }}, {% if observacoes %}...{% else %}...{% endif %}, {% for item in itens %}...{% endfor %}. Filters: markdown_table (for table fields), obsidian_image: 500 (for image fields), date_fmt: \"DD/MM/YYYY HH:mm\", slug, safe_filename, md_escape, wikilink, bullet_list; tag {% now \"YYYY-MM-DD\" %}; built-in variables today and now_iso. Example: { \"template_id\": \"daily_log\", \"description\": \"Daily log with a task table\", \"target_path\": \"Logs/{% now 'YYYY-MM-DD' %}-{{ titulo | slug }}.md\", \"fields\": { \"titulo\": { \"type\": \"string\", \"required\": true }, \"tarefas\": { \"type\": \"table\", \"columns\": [\"Ticket\", \"Status\"] } }, \"markdown_body\": \"# {{ titulo }}\\n\\n{{ tarefas | markdown_table }}\\n\" }.",
+    "categoria": "Moldes",
+    "efeito": "cofre",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "string",
+          "description": "Letters, digits, _ and -; up to 64 characters. Also the note name."
+        },
+        "description": {
+          "type": "string",
+          "description": "What the template is for. Agents pick templates by it."
+        },
+        "target_path": {
+          "type": "string",
+          "description": "Vault-relative path of the generated notes (.md). Liquid expressions allowed, for example Logs/{{ titulo | slug }}.md."
+        },
+        "fields": {
+          "type": "object",
+          "description": "Map of field name to { type, required, description, columns, default }.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "date",
+                  "table",
+                  "image",
+                  "list",
+                  "object"
+                ]
+              },
+              "required": {
+                "type": "boolean",
+                "description": "Default false."
+              },
+              "description": {
+                "type": "string",
+                "description": "Shown to agents that fill the template."
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Column order of a table field."
+              },
+              "default": {
+                "description": "Value used when the field is missing."
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "markdown_body": {
+          "type": "string",
+          "description": "The template body, in Liquid."
+        },
+        "collision_rule": {
+          "type": "string",
+          "enum": [
+            "incremental",
+            "overwrite",
+            "error"
+          ],
+          "description": "What to do when the target note exists. Default: the plugin setting."
+        }
+      },
+      "required": [
+        "template_id",
+        "description",
+        "target_path",
+        "fields",
+        "markdown_body"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "id": "get_template_schema",
+    "modulo": "ai-templates",
+    "titulo": "Get template schema",
+    "resumo": "Mostra os campos, o destino e um exemplo de preenchimento de um molde",
+    "descricao": "Returns the fields of a template (type, required, description, table columns), the target_path and collision rule, usage notes and a JSON example of the data argument. Fill the example and pass it to create_note_from_template or preview_template.",
+    "categoria": "Moldes",
+    "efeito": "leitura",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "string",
+          "description": "Id from list_templates."
+        }
+      },
+      "required": [
+        "template_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "id": "list_templates",
+    "modulo": "ai-templates",
+    "titulo": "List templates",
+    "resumo": "Lista os moldes de notas disponíveis no cofre",
+    "descricao": "Lists the Markdown templates available in the vault (id and description). Call this first to pick a template, then call get_template_schema. If a template you expect is missing, the response lists problems found in the template notes.",
+    "categoria": "Moldes",
+    "efeito": "leitura",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "id": "preview_template",
+    "modulo": "ai-templates",
+    "titulo": "Preview template",
+    "resumo": "Renderiza um molde com os dados sem salvar nenhum arquivo",
+    "descricao": "Renders a template with data and returns the Markdown without saving anything (images are checked but not written). Use it to check a result before create_note_from_template. channel \"telegram\" renders for the Telegram AI Gateway (HTML, tables as monospace blocks).",
+    "categoria": "Moldes",
+    "efeito": "cofre",
+    "exposicao": "indice",
+    "kind": "tool",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "string",
+          "description": "Id from list_templates."
+        },
+        "data": {
+          "type": "object",
+          "description": "Values of the template fields, keyed by field name (see get_template_schema). Tables: { \"headers\": [...], \"rows\": [[...]] } or a list of objects. Images: absolute path of a local file (preferred), name of a file already in the vault, or base64 (many tokens).",
+          "additionalProperties": true
+        },
+        "data_file": {
+          "type": "string",
+          "description": "Optional vault-relative path of a JSON file with the data."
+        },
+        "target_path": {
+          "type": "string",
+          "description": "Optional target_path, to see where the note would go."
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "obsidian",
+            "telegram"
+          ],
+          "description": "Default \"obsidian\"."
+        }
+      },
+      "required": [
+        "template_id"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

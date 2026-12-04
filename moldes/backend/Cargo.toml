@@ -1,0 +1,30 @@
+[package]
+name = "ai-ecosystem-templates"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "ai_ecosystem_templates"
+
+[[bin]]
+name = "modulo-moldes"
+path = "src/bin/servidor.rs"
+
+[dependencies]
+modulo-stdio = { path = "../../stdio" }
+ai-ecosystem-core = { path = "../../../ai-ecosystem-app/crates/core" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+chrono.workspace = true
+regex = "1"
+unicode-normalization = "0.1"
+base64 = "0.22"
+liquid-core = "0.26.11"
+liquid-lib = "0.26.11"
+
+[dev-dependencies]
+tempfile = "3"
+zeroize = "1"
