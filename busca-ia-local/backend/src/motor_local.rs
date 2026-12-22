@@ -13,9 +13,10 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::catalogo::Modelo;
+use crate::config::ConfigBusca;
 use crate::download::{self, Alvo, Andamento};
 use crate::pasta_motor;
 use crate::processo::sem_janela;
@@ -25,7 +26,7 @@ use crate::processo::sem_janela;
 pub const VERSAO_LLAMA: &str = "b12818";
 
 /// Variante do binário.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Variante {
     /// Usa a placa de vídeo (AMD, NVIDIA e Intel) pelo Vulkan.
@@ -100,6 +101,38 @@ pub fn instalada(dados: &Path, preferida: Variante) -> Option<Variante> {
     executavel(dados, outra).map(|_| outra)
 }
 
+/// Variante preferida levando em conta a variante funcional já persistida em `ConfigBusca`.
+pub fn variante_preferida(config: &ConfigBusca, tem_gpu: bool) -> Variante {
+    if let Some(v) = config.variante_motor {
+        return v;
+    }
+    if tem_gpu {
+        Variante::Vulkan
+    } else {
+        Variante::Cpu
+    }
+}
+
+/// Remove a pasta extraída, temporária e arquivos baixados de uma variante que falhou.
+pub fn remover_variante(dados: &Path, v: Variante) {
+    let destino = pasta_variante(dados, v);
+    let _ = fs::remove_dir_all(&destino);
+    let _ = fs::remove_dir_all(destino.with_extension("extraindo"));
+    let zip = pasta_motor(dados).join(binario(v).arquivo);
+    let _ = fs::remove_file(&zip);
+    let _ = fs::remove_file(download::caminho_parcial(&zip));
+}
+
+/// Persiste a variante funcional em `ConfigBusca` para evitar novas tentativas com variante que falhou.
+pub fn persistir_variante(dados: &Path, v: Variante) -> Result<(), String> {
+    let mut config = ConfigBusca::carregar(dados);
+    if config.variante_motor == Some(v) {
+        return Ok(());
+    }
+    config.variante_motor = Some(v);
+    config.salvar(dados)
+}
+
 /// Baixa (com verificação) e extrai o binário da variante.
 pub fn instalar_binario(
     dados: &Path,
@@ -137,9 +170,48 @@ pub fn instalar_binario(
     fs::rename(&temporaria, &destino).map_err(|e| e.to_string())?;
     let _ = fs::remove_file(&zip);
     if executavel(dados, v).is_none() {
+        let _ = fs::remove_dir_all(&destino);
         return Err("O pacote do llama.cpp não trouxe o llama-server.exe.".to_string());
     }
     Ok(())
+}
+
+/// Instala o binário preferido com fallback automático de Vulkan para CPU:
+/// - se Vulkan falhar (e não tiver sido cancelado), remove a pasta Vulkan;
+/// - mantém a mesma closure `andamento` no download de fallback para CPU;
+/// - persiste a variante funcional em `ConfigBusca`.
+pub fn instalar_com_fallback(
+    dados: &Path,
+    preferida: Variante,
+    andamento: &mut dyn FnMut(Andamento),
+    cancelar: &AtomicBool,
+) -> Result<Variante, String> {
+    instalar_com_fallback_usando(dados, preferida, andamento, cancelar, instalar_binario)
+}
+
+fn instalar_com_fallback_usando<F>(
+    dados: &Path,
+    preferida: Variante,
+    andamento: &mut dyn FnMut(Andamento),
+    cancelar: &AtomicBool,
+    mut instalar: F,
+) -> Result<Variante, String>
+where
+    F: FnMut(&Path, Variante, &mut dyn FnMut(Andamento), &AtomicBool) -> Result<(), String>,
+{
+    match instalar(dados, preferida, andamento, cancelar) {
+        Ok(()) => {
+            let _ = persistir_variante(dados, preferida);
+            Ok(preferida)
+        }
+        Err(erro) if preferida == Variante::Vulkan && erro != download::CANCELADO => {
+            remover_variante(dados, Variante::Vulkan);
+            instalar(dados, Variante::Cpu, andamento, cancelar)?;
+            let _ = persistir_variante(dados, Variante::Cpu);
+            Ok(Variante::Cpu)
+        }
+        Err(erro) => Err(erro),
+    }
 }
 
 /// Extrai o zip sem deixar nenhum caminho escapar da pasta de destino.
@@ -376,6 +448,37 @@ impl MotorLocal {
         self.esperar_pronto(porta, dados)
     }
 
+    /// Inicia o motor com a variante preferida; se Vulkan falhar ao subir, limpa a pasta Vulkan,
+    /// instala CPU mantendo a closure `andamento`, sobe em CPU e persiste `Variante::Cpu` em
+    /// `ConfigBusca`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn iniciar_com_fallback(
+        &self,
+        dados: &Path,
+        modelo: &Modelo,
+        preferida: Variante,
+        gpu: bool,
+        raciocinio: bool,
+        andamento: &mut dyn FnMut(Andamento),
+        cancelar: &AtomicBool,
+    ) -> Result<(u16, Variante), String> {
+        match self.iniciar_com_raciocinio(dados, modelo, preferida, gpu, raciocinio) {
+            Ok(porta) => {
+                let _ = persistir_variante(dados, preferida);
+                Ok((porta, preferida))
+            }
+            Err(_) if preferida == Variante::Vulkan => {
+                remover_variante(dados, Variante::Vulkan);
+                instalar_binario(dados, Variante::Cpu, andamento, cancelar)?;
+                let porta =
+                    self.iniciar_com_raciocinio(dados, modelo, Variante::Cpu, false, raciocinio)?;
+                let _ = persistir_variante(dados, Variante::Cpu);
+                Ok((porta, Variante::Cpu))
+            }
+            Err(erro) => Err(erro),
+        }
+    }
+
     fn esperar_pronto(&self, porta: u16, dados: &Path) -> Result<u16, String> {
         let cliente = reqwest::blocking::Client::builder()
             .timeout(Duration::from_secs(5))
@@ -530,5 +633,85 @@ mod testes {
             vec!["--reasoning-budget", "0"]
         );
         assert!(argumentos_de_raciocinio(true).is_empty());
+    }
+
+    #[test]
+    fn fallback_vulkan_limpa_pasta_persiste_cpu_e_mantem_progresso() {
+        let dir = tempfile::tempdir().unwrap();
+        let dados = dir.path();
+        // Simula pasta Vulkan com binário que falhou na instalação/inicialização.
+        let pasta_vk = pasta_variante(dados, Variante::Vulkan);
+        fs::create_dir_all(&pasta_vk).unwrap();
+        fs::write(pasta_vk.join("llama-server.exe"), b"broken").unwrap();
+
+        let mut eventos_progresso = Vec::new();
+        let cancelar = AtomicBool::new(false);
+        let variante = instalar_com_fallback_usando(
+            dados,
+            Variante::Vulkan,
+            &mut |a| eventos_progresso.push(a),
+            &cancelar,
+            |d, v, prog, _| match v {
+                Variante::Vulkan => Err("Driver Vulkan incompatível".to_string()),
+                Variante::Cpu => {
+                    prog(Andamento::Baixando {
+                        baixados: 50,
+                        total: 100,
+                    });
+                    prog(Andamento::Verificando);
+                    let pasta_cpu = pasta_variante(d, Variante::Cpu);
+                    fs::create_dir_all(&pasta_cpu).unwrap();
+                    fs::write(pasta_cpu.join("llama-server.exe"), b"cpu").unwrap();
+                    Ok(())
+                }
+            },
+        )
+        .unwrap();
+
+        assert_eq!(variante, Variante::Cpu);
+        assert!(
+            !pasta_vk.exists(),
+            "pasta Vulkan que falhou deve ser removida"
+        );
+        assert_eq!(
+            instalada(dados, Variante::Vulkan),
+            Some(Variante::Cpu),
+            "ao religar sem Vulkan, deve achar CPU"
+        );
+        let cfg = ConfigBusca::carregar(dados);
+        assert_eq!(cfg.variante_motor, Some(Variante::Cpu));
+        assert_eq!(variante_preferida(&cfg, true), Variante::Cpu);
+        assert_eq!(
+            eventos_progresso,
+            vec![
+                Andamento::Baixando {
+                    baixados: 50,
+                    total: 100
+                },
+                Andamento::Verificando
+            ],
+            "closure de progresso deve ser mantida durante o fallback para CPU"
+        );
+    }
+
+    #[test]
+    fn cancelamento_em_vulkan_nao_dispara_fallback_para_cpu() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut tentou_cpu = false;
+        let erro = instalar_com_fallback_usando(
+            dir.path(),
+            Variante::Vulkan,
+            &mut |_| {},
+            &AtomicBool::new(true),
+            |_, v, _, _| {
+                if v == Variante::Cpu {
+                    tentou_cpu = true;
+                }
+                Err(download::CANCELADO.to_string())
+            },
+        )
+        .unwrap_err();
+        assert_eq!(erro, download::CANCELADO);
+        assert!(!tentou_cpu);
     }
 }

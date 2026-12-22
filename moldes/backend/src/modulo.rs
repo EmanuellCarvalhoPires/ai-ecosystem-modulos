@@ -11,7 +11,6 @@ use ai_ecosystem_core::mcp::Futuro;
 use ai_ecosystem_core::nativos::{
     ContextoChamadaNativa, ContextoModulo, FabricaModulo, ModuloNativo,
 };
-use ai_ecosystem_core::rotas::Destino;
 use ai_ecosystem_core::segredos::CofreSegredos;
 use chrono::{DateTime, Local};
 use serde::Deserialize;
@@ -297,7 +296,6 @@ pub struct ModuloTemplates {
     agora: Arc<dyn Fn() -> DateTime<Local> + Send + Sync>,
     pasta_de_config: String,
     tmpdir: Option<std::path::PathBuf>,
-    rota: Mutex<Destino>,
     ultimo_erro: Mutex<Option<String>>,
 }
 
@@ -318,7 +316,6 @@ impl ModuloTemplates {
             agora,
             pasta_de_config: ".obsidian".to_string(),
             tmpdir: None,
-            rota: Mutex::new(Destino::Servico),
             ultimo_erro: Mutex::new(erro_cfg),
         })
     }
@@ -500,34 +497,15 @@ impl ModuloNativo for ModuloTemplates {
         todas
     }
 
-    fn tools_assumidas(&self) -> bool {
-        true
-    }
-
-    fn oculta_tools_do_plugin(&self) -> bool {
-        false
-    }
-
-    fn comparar_na_sombra(&self, tool: &str) -> bool {
-        matches!(tool, "list_templates" | "get_template_schema")
-    }
-
-    fn rota_mudou(&self, destino: Destino) {
-        let mut guarda = self.rota.lock().unwrap_or_else(PoisonError::into_inner);
-        *guarda = destino;
-    }
-
     fn estado(&self) -> Json {
         let (config, _) = self.configuracao_atual();
         let carga = CarregadorDeMoldes::novo(&self.ctx.pasta_cofre, config).carregar();
-        let rota = *self.rota.lock().unwrap_or_else(PoisonError::into_inner);
         let ultimo_erro = self
             .ultimo_erro
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .clone();
         json!({
-            "rota": nome_rota(rota),
             "moldes": carga.moldes.len(),
             "problemas": carga.problemas.len(),
             "ultimo_erro": ultimo_erro,
@@ -602,13 +580,5 @@ fn carregar_config_app(pasta_dados: &Path) -> (ConfigTemplates, Option<String>) 
         Ok(Some(cfg)) => (cfg.templates, None),
         Ok(None) => (ConfigTemplates::default(), None),
         Err(err) => (ConfigTemplates::default(), Some(err.to_string())),
-    }
-}
-
-fn nome_rota(destino: Destino) -> &'static str {
-    match destino {
-        Destino::Plugin => "plugin",
-        Destino::Sombra => "sombra",
-        Destino::Servico => "servico",
     }
 }

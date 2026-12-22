@@ -170,7 +170,7 @@ fn moldes_yaml_invalido_so_reporta_se_cita_template_id() {
 }
 
 #[test]
-fn configuracao_moldes_le_data_json_do_plugin() {
+fn configuracao_moldes_ignora_data_json_do_plugin() {
     let tmp = tempdir().expect("tempdir");
     escrever_arquivo(
         tmp.path(),
@@ -184,17 +184,11 @@ fn configuracao_moldes_le_data_json_do_plugin() {
         }"#,
     );
 
+    // Plugins do Obsidian descontinuados (ADR 0030): data.json do plugin não altera os padrões.
     let cfg = ConfiguracaoMoldes::carregar(tmp.path(), &ConfigTemplates::default());
-    assert_eq!(cfg.pasta_dos_moldes, "Moldes/Personalizados");
-    assert_eq!(cfg.regra_de_colisao_padrao, RegraDeColisao::Error);
-    assert_eq!(
-        cfg.pastas_de_imagem_permitidas,
-        vec!["{tmpdir}".to_string(), "C:/imgs".to_string()]
-    );
-    assert_eq!(cfg.limite_base64_mb, 50.0);
-    assert!(cfg.links_markdown_classicos);
+    assert_eq!(cfg, ConfiguracaoMoldes::default());
 
-    // JSON corrompido ou campos inválidos caem nos padrões sem erro.
+    // JSON corrompido no plugin também mantém os padrões sem erro.
     escrever_arquivo(
         tmp.path(),
         ".obsidian/plugins/ai-templates/data.json",

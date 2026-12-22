@@ -856,7 +856,7 @@ mod testes {
     #[test]
     fn contrato_do_tamanho_da_bolinha() {
         let caminho = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../ui/src/janelas/geometriaFoco.ts");
+            .join("../../../ai-ecosystem-app/ui/src/janelas/geometriaFoco.ts");
         let codigo = std::fs::read_to_string(&caminho)
             .unwrap_or_else(|e| panic!("não consegui ler {}: {e}", caminho.display()));
         let largura = constante_ts(&codigo, "LARGURA_BOLINHA");

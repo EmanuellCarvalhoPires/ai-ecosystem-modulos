@@ -14,7 +14,6 @@ use ai_ecosystem_core::compartilhado::ServicosCompartilhados;
 use ai_ecosystem_core::contrato::texto_do_resultado;
 use ai_ecosystem_core::nativos::{ContextoModulo, FabricaModulo};
 use ai_ecosystem_core::porteiro::{classificar_tool_mcp, CategoriaToolMcp};
-use ai_ecosystem_core::rotas::so_no_app;
 use ai_ecosystem_core::unificacao::{ids_expostos, lista_exposta_com};
 use serde_json::{json, Value};
 use tempfile::TempDir;
@@ -118,8 +117,7 @@ fn catalogo_tem_as_tools_do_modulo_indexadas() {
 }
 
 #[test]
-fn modulo_so_no_app_com_nome_e_categoria_de_busca() {
-    assert!(so_no_app(MODULO));
+fn modulo_tem_nome_e_categoria_de_busca() {
     assert_eq!(nome_do_modulo(MODULO), "Grafo de código");
     assert_eq!(
         classificar_tool_mcp("code_impact", Some(MODULO)),
@@ -127,21 +125,37 @@ fn modulo_so_no_app_com_nome_e_categoria_de_busca() {
     );
 }
 
-/// AIE-222: `code_search`, `code_node` e `code_path` entram no `tools/list` pela lista padrão
-/// (`EXPOSTAS_PADRAO`), pelo mesmo caminho do `Porteiro::listar_tools` (`Catalogo::padrao` e
-/// `lista_exposta_com`), e as outras tools `code_*` seguem só indexadas. Descrição curta e
-/// parâmetros em inglês no `tools/list`; o catálogo continua com a descrição longa em português.
+/// AIE-222 / ADR 0030: módulo opcional publica `code_search`, `code_node` e `code_path` no
+/// `tools/list` pelo manifesto `modulo.json` (`expor: true`), fora de `EXPOSTAS_PADRAO` do Core,
+/// e as outras tools `code_*` seguem só indexadas. Descrição curta e parâmetros em inglês no
+/// `tools/list`; o catálogo continua com a descrição longa em português.
 #[test]
 fn busca_e_consultas_do_grafo_entram_no_tools_list_e_as_outras_ficam_indexadas() {
     let mut cat = Catalogo::a_partir_de(Vec::new());
     cat.registrar_nativas(catalogo());
-    // A exposição vem de EXPOSTAS_PADRAO, não da coluna `exposicao` do catálogo.
+    // Módulo opcional: todas ficam como `indice` no catálogo e não entram em EXPOSTAS_PADRAO.
     assert!(cat.fixas().is_empty());
-    let padrao: Vec<ToolCatalogo> = cat.padrao().into_iter().cloned().collect();
-    let ids_padrao: Vec<&str> = padrao.iter().map(|t| t.id.as_str()).collect();
-    assert_eq!(ids_padrao, ["code_search", "code_node", "code_path"]);
+    assert!(cat.padrao().is_empty());
 
-    let lista = lista_exposta_com(&json!({"tools": []}), &padrao);
+    let manifesto_caminho = Path::new(env!("CARGO_MANIFEST_DIR")).join("../modulo.json");
+    let manifesto: Value = serde_json::from_str(
+        &fs::read_to_string(&manifesto_caminho).expect("ler modulo.json de grafo-codigo"),
+    )
+    .expect("modulo.json válido");
+    let ids_manifesto: Vec<&str> = manifesto["tools"]
+        .as_array()
+        .expect("lista de tools no modulo.json")
+        .iter()
+        .filter(|t| t["expor"].as_bool() == Some(true))
+        .filter_map(|t| t["id"].as_str())
+        .collect();
+    assert_eq!(ids_manifesto, ["code_search", "code_node", "code_path"]);
+
+    let expostas_catalogo: Vec<ToolCatalogo> = ids_manifesto
+        .iter()
+        .map(|id| cat.obter(id).unwrap().clone())
+        .collect();
+    let lista = lista_exposta_com(&json!({"tools": []}), &expostas_catalogo);
     let tools = lista["tools"].as_array().unwrap();
     let nomes: Vec<&str> = tools.iter().map(|t| t["name"].as_str().unwrap()).collect();
     assert_eq!(
@@ -168,7 +182,7 @@ fn busca_e_consultas_do_grafo_entram_no_tools_list_e_as_outras_ficam_indexadas()
     let ids = ids_expostos(
         cat.fixas()
             .into_iter()
-            .chain(cat.padrao())
+            .chain(expostas_catalogo.iter())
             .map(|t| t.id.as_str()),
     );
     assert_eq!(ids, nomes);

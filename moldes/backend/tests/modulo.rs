@@ -10,7 +10,6 @@ use ai_ecosystem_core::config::{Config, ConfigKanban, ConfigLogs, ConfigScripts,
 use ai_ecosystem_core::mcp::Futuro;
 use ai_ecosystem_core::nativos::{ContextoModulo, FabricaModulo, ModuloNativo};
 use ai_ecosystem_core::pastas::ARQUIVO_CONFIG;
-use ai_ecosystem_core::rotas::Destino;
 use ai_ecosystem_core::segredos::{
     CofreSegredos, MetadadosSegredo, PedidoHttpInterno, RespostaHttpInterna,
 };
@@ -48,7 +47,6 @@ fn contexto_teste(cofre: &Path, dados: &Path, templates: ConfigTemplates) -> Con
         senha_hash: String::new(),
         retencao_dias: 30,
         limite_resposta: 40_000,
-        porta_plugin: None,
         pastas_projeto: Some(Vec::new()),
         pastas_indexadas: Vec::new(),
         logs: ConfigLogs::default(),
@@ -252,18 +250,8 @@ fn modulo_assume_tools() {
     assert!(alca.obter().is_some());
 
     assert_eq!(modulo.modulo(), "ai-templates");
-    assert!(modulo.tools_assumidas());
-    assert!(!modulo.oculta_tools_do_plugin());
-    assert!(modulo.comparar_na_sombra("list_templates"));
-    assert!(modulo.comparar_na_sombra("get_template_schema"));
-    assert!(!modulo.comparar_na_sombra("create_note_from_template"));
-    assert!(!modulo.comparar_na_sombra("preview_template"));
-    assert!(!modulo.comparar_na_sombra("create_template"));
-    assert!(!modulo.comparar_na_sombra("template:sprint_report"));
 
-    modulo.rota_mudou(Destino::Servico);
     let estado = alca.estado().expect("estado da alça");
-    assert_eq!(estado["rota"], json!("servico"));
     assert_eq!(estado["moldes"], json!(1));
     assert_eq!(estado["problemas"], json!(0));
     assert!(estado["ultimo_erro"].is_null());

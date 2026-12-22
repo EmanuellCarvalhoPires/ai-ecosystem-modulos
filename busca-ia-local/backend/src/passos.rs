@@ -204,7 +204,7 @@ mod testes {
         assert!(!t.contains("hunter2"), "{t}");
         assert!(!t.contains("xyz123"), "{t}");
         assert!(!t.contains("p4ss"), "{t}");
-        assert!(t.contains("SENHA=[REDACTED]"), "{t}");
+        assert!(t.contains("SENHA=[REDIGIDO]"), "{t}");
     }
 
     #[test]
@@ -321,7 +321,7 @@ mod testes {
             !app.contains("abc123") && !app.contains("ghp_0123"),
             "{app}"
         );
-        assert!(app.contains("[REDACTED]"), "{app}");
+        assert!(app.contains("[REDIGIDO]"), "{app}");
         let vazio = PassoAgente::iniciar("p2".into(), "x", "", &json!({})).com_consulta_app("  ");
         assert_eq!(vazio.consulta_app, None);
     }

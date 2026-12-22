@@ -13,7 +13,6 @@ use ai_ecosystem_core::config::ConfigSticky;
 use ai_ecosystem_core::contrato::texto_do_resultado;
 use ai_ecosystem_core::nativos::{ContextoModulo, FabricaModulo};
 use ai_ecosystem_core::porteiro::{classificar_tool_mcp, CategoriaToolMcp};
-use ai_ecosystem_core::rotas::{so_no_app, Destino, Rotas};
 use ai_ecosystem_core::unificacao::ids_expostos;
 use ai_ecosystem_sticky::ferramentas::{self, ContextoSticky, TOOLS};
 use ai_ecosystem_sticky::modulo::catalogo;
@@ -156,30 +155,39 @@ fn catalogo_tem_as_cinco_tools_no_indice_com_efeito_certo() {
 }
 
 #[test]
-fn tools_ficam_no_catalogo_e_aparecem_no_tools_list_pela_lista_padrao() {
+fn tools_ficam_no_catalogo_e_expostas_vem_do_manifesto() {
     let mut cat = Catalogo::a_partir_de(Vec::new());
     cat.registrar_nativas(catalogo());
     for id in TOOLS {
         let tool = cat.obter(id).unwrap_or_else(|| panic!("{id} no catálogo"));
         assert_eq!(tool.modulo, MODULO);
     }
-    // AIE-54: a exposição vem de EXPOSTAS_PADRAO, não da coluna `exposicao` do catálogo.
+    // ADR 0030: módulo opcional fica fora de EXPOSTAS_PADRAO e declara no modulo.json o que expõe.
     assert!(cat.fixas().is_empty());
-    let expostas = ids_expostos(
-        cat.fixas()
-            .into_iter()
-            .chain(cat.padrao())
-            .map(|t| t.id.as_str()),
-    );
-    for id in TOOLS {
+    assert!(cat.padrao().is_empty());
+
+    let manifesto_caminho = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../modulo.json");
+    let manifesto: Value = serde_json::from_str(
+        &fs::read_to_string(&manifesto_caminho).expect("ler modulo.json de sticky-foco-ditado"),
+    )
+    .expect("modulo.json válido");
+    let ids_manifesto: Vec<&str> = manifesto["tools"]
+        .as_array()
+        .expect("lista de tools no modulo.json")
+        .iter()
+        .filter(|t| t["expor"].as_bool() == Some(true))
+        .filter_map(|t| t["id"].as_str())
+        .collect();
+    assert_eq!(ids_manifesto, ["sticky_create", "focus_task_create"]);
+
+    let expostas = ids_expostos(ids_manifesto.iter().copied());
+    for id in &ids_manifesto {
         assert!(
             expostas.iter().any(|e| e == id),
             "{id} não apareceu no tools/list"
         );
     }
-    // Módulo só do app: rota sempre serviço; Inspector classifica como notas.
-    assert!(so_no_app(MODULO));
-    assert_eq!(Rotas::default().destino(MODULO), Destino::Servico);
+    // Inspector classifica como notas.
     for id in TOOLS {
         assert_eq!(
             classificar_tool_mcp(id, Some(MODULO)),
@@ -583,8 +591,6 @@ async fn modulo_responde_json_minificado_e_avisa_o_app() {
     assert_eq!(fabrica.modulo(), MODULO);
     let modulo = fabrica.abrir(&amb.contexto_modulo()).unwrap();
     assert_eq!(modulo.tools().len(), 5);
-    assert!(!modulo.tools_assumidas());
-    assert!(!modulo.comparar_na_sombra("sticky_list"));
 
     let resultado = modulo
         .chamar("sticky_create", json!({"text": "Lembrete"}))

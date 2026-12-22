@@ -136,16 +136,4 @@ impl ModuloNativo for ModuloSticky {
     fn estado(&self) -> Value {
         json!({ "tools": ferramentas::TOOLS.len() })
     }
-
-    fn tools_assumidas(&self) -> bool {
-        false
-    }
-
-    fn oculta_tools_do_plugin(&self) -> bool {
-        false
-    }
-
-    fn comparar_na_sombra(&self, _tool: &str) -> bool {
-        false
-    }
 }

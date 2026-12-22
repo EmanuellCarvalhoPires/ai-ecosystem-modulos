@@ -13,9 +13,11 @@
 //! [`Registrador`] guarda o que não foi gravado e [`Registrador::tentar_de_novo`] grava de novo.
 //! O log fica até a pessoa apagar ([`apagar`]).
 
+use std::collections::HashMap;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 use std::time::Instant;
 
 use ai_ecosystem_core::pastas;
@@ -250,9 +252,58 @@ fn agora_ms() -> u64 {
 /// Mascara um texto antes de gravar e conta quantos valores protegidos foram trocados.
 pub fn mascarar_contando(texto: &str) -> (String, u32) {
     let saida = mascarar(texto);
-    let marcas = |t: &str| t.matches("[REDACTED]").count() + t.matches("***").count();
+    let marcas = |t: &str| {
+        t.matches(ai_ecosystem_core::protecao::MARCA_REDIGIDO)
+            .count()
+            + t.matches("[REDACTED]").count()
+            + t.matches("***").count()
+    };
     let n = marcas(&saida).saturating_sub(marcas(texto));
     (saida, u32::try_from(n).unwrap_or(u32::MAX))
+}
+
+/// Normaliza um caminho de arquivo gerado: se estiver dentro do `cofre` (absoluto ou relativo),
+/// devolve o caminho relativo ao cofre com separador `/`; caso contrário, preserva o caminho
+/// absoluto (ou relativo normalizado).
+pub fn normalizar_caminho_arquivo(caminho: &str, cofre: Option<&Path>) -> String {
+    let limpo = caminho.trim();
+    if limpo.is_empty() {
+        return String::new();
+    }
+    let barras = limpo.replace('\\', "/");
+    if let Some(raiz) = cofre {
+        let raiz_str = raiz.to_string_lossy().replace('\\', "/");
+        let raiz_sem_barra = raiz_str.trim_end_matches('/');
+        if !raiz_sem_barra.is_empty() {
+            let prefixo = format!("{raiz_sem_barra}/");
+            #[cfg(windows)]
+            let bate = barras
+                .get(..prefixo.len())
+                .is_some_and(|p| p.eq_ignore_ascii_case(&prefixo));
+            #[cfg(not(windows))]
+            let bate = barras.starts_with(&prefixo);
+            if bate {
+                return barras[prefixo.len()..].trim_start_matches('/').to_string();
+            }
+        }
+    }
+    let p = Path::new(limpo);
+    if !p.is_absolute() && !barras.starts_with('/') {
+        return barras.trim_start_matches("./").to_string();
+    }
+    limpo.to_string()
+}
+
+fn chave_arquivo(caminho: &str, cofre: Option<&Path>) -> String {
+    let norm = normalizar_caminho_arquivo(caminho, cofre);
+    #[cfg(windows)]
+    {
+        norm.to_ascii_lowercase()
+    }
+    #[cfg(not(windows))]
+    {
+        norm
+    }
 }
 
 /// Arquivo que a chamada de uma tool gera ou propõe gerar: `(caminho, ação)`. Só reconhece criação
@@ -591,6 +642,19 @@ impl Registrador {
         &self.meta
     }
 
+    /// Snapshot em memória do log (resumo e linhas), usado inclusive quando a 1ª gravação falha.
+    pub fn detalhe(&self) -> DetalheLog {
+        DetalheLog {
+            meta: self.meta.clone(),
+            linhas: self.linhas.clone(),
+        }
+    }
+
+    /// Há erro de gravação ou linhas ainda não gravadas em disco.
+    pub fn tem_pendencia(&self) -> bool {
+        self.meta.erro_gravacao.is_some() || self.gravadas < self.linhas.len()
+    }
+
     /// Começa uma pergunta nova do mesmo log.
     pub fn iniciar_pergunta(&mut self, info: &InfoPergunta) -> Result<(), String> {
         self.turno += 1;
@@ -608,6 +672,7 @@ impl Registrador {
         self.meta.escopo.clone_from(&info.escopo);
         self.meta.raciocinio_limite = info.raciocinio_limite;
         self.meta.estado = EstadoLog::AoVivo;
+        self.meta.atualizado_ms = agora_ms();
         self.linhas.push(LinhaLog::Pergunta {
             momento: agora(),
             turno: self.turno,
@@ -685,6 +750,8 @@ impl Registrador {
     }
 
     /// Registra um arquivo gerado (ou proposto) e o mantém no resumo.
+    /// Caminhos dentro do cofre são normalizados para relativo com `/`, substituindo
+    /// entradas anteriores (ex.: `"proposto"` -> `"criado"`/`"editado"`) sem duplicar.
     pub fn arquivo(
         &mut self,
         caminho: &str,
@@ -692,9 +759,14 @@ impl Registrador {
         tamanho: Option<u64>,
     ) -> Result<(), String> {
         let momento = agora();
-        self.meta.arquivos.retain(|a| a.caminho != caminho);
+        let cofre = self.cofre.as_deref();
+        let normalizado = normalizar_caminho_arquivo(caminho, cofre);
+        let chave_nova = chave_arquivo(&normalizado, cofre);
+        self.meta
+            .arquivos
+            .retain(|a| chave_arquivo(&a.caminho, cofre) != chave_nova);
         self.meta.arquivos.push(ArquivoGerado {
-            caminho: caminho.to_string(),
+            caminho: normalizado.clone(),
             acao: acao.to_string(),
             tamanho,
             momento: momento.clone(),
@@ -702,7 +774,7 @@ impl Registrador {
         self.linhas.push(LinhaLog::Arquivo {
             momento,
             turno: self.turno,
-            caminho: caminho.to_string(),
+            caminho: normalizado,
             acao: acao.to_string(),
             tamanho,
         });
@@ -757,6 +829,7 @@ impl Registrador {
     fn descarregar(&mut self) -> Result<(), String> {
         // O erro nunca vai para o disco: só vive em memória até a próxima gravação dar certo.
         self.meta.erro_gravacao = None;
+        self.meta.atualizado_ms = agora_ms();
         match self.gravar() {
             Ok(()) => Ok(()),
             Err(e) => {
@@ -960,6 +1033,100 @@ pub fn apagar(dados: &Path, cofre: Option<&Path>, id: &str) -> Result<(), String
     Ok(())
 }
 
+/// Logs em memória com falha de gravação (incluindo falha na 1ª pergunta, antes de criar
+/// `<id>.meta.json` em disco). Mescla com o disco em `listar` e `ler` para que apareçam
+/// em Logs de Sessão com a opção "Tentar de novo".
+#[derive(Default)]
+pub struct PendentesLog {
+    itens: Mutex<HashMap<String, Registrador>>,
+}
+
+impl PendentesLog {
+    fn travar(&self) -> std::sync::MutexGuard<'_, HashMap<String, Registrador>> {
+        self.itens.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Guarda o registrador se tiver falha/linhas pendentes; remove se já foi gravado com sucesso.
+    pub fn guardar(&self, reg: Registrador) {
+        let mut g = self.travar();
+        let id = reg.meta().id.clone();
+        if reg.tem_pendencia() {
+            g.insert(id, reg);
+        } else {
+            g.remove(&id);
+        }
+    }
+
+    /// Lista logs do disco mesclados com os pendentes em memória (do mais recente ao mais antigo).
+    pub fn listar(&self, dados: &Path) -> Vec<MetaLog> {
+        let mut por_id: HashMap<String, MetaLog> = listar(dados)
+            .into_iter()
+            .map(|m| (m.id.clone(), m))
+            .collect();
+        {
+            let g = self.travar();
+            for (id, reg) in g.iter() {
+                por_id.insert(id.clone(), reg.meta().clone());
+            }
+        }
+        let mut metas: Vec<MetaLog> = por_id.into_values().collect();
+        metas.sort_by_key(|m| std::cmp::Reverse(m.atualizado_ms));
+        metas
+    }
+
+    /// Lê um log priorizando o estado em memória se houver pendência de gravação.
+    pub fn ler(&self, dados: &Path, id: &str) -> Result<DetalheLog, String> {
+        let id = id_do_log(id)?;
+        {
+            let g = self.travar();
+            if let Some(reg) = g.get(&id) {
+                return Ok(reg.detalhe());
+            }
+        }
+        ler(dados, &id)
+    }
+
+    /// Regrava o que ficou pendente ("Tentar de novo"). Remove da memória se a gravação passar.
+    pub fn tentar_de_novo(&self, id: &str) -> Result<MetaLog, String> {
+        let id = id_do_log(id)?;
+        let mut g = self.travar();
+        let Some(reg) = g.get_mut(&id) else {
+            return Err("Nenhum log pendente de gravação com este identificador.".to_string());
+        };
+        let _ = reg.tentar_de_novo();
+        let meta = reg.meta().clone();
+        if !reg.tem_pendencia() {
+            g.remove(&id);
+        }
+        Ok(meta)
+    }
+
+    /// Apaga o log do disco e/ou da memória de pendentes.
+    pub fn apagar(&self, dados: &Path, cofre: Option<&Path>, id: &str) -> Result<(), String> {
+        let id = id_do_log(id)?;
+        let removido_memoria = {
+            let mut g = self.travar();
+            if let Some(reg) = g.get(&id) {
+                if reg.meta().estado == EstadoLog::AoVivo
+                    && agora_ms().saturating_sub(reg.meta().atualizado_ms) < IDADE_AO_VIVO_MS
+                {
+                    return Err(
+                        "A pergunta ainda está em andamento. Apague o log quando ela terminar."
+                            .into(),
+                    );
+                }
+            }
+            g.remove(&id).is_some()
+        };
+        if caminho_meta(dados, &id).exists() || caminho_jsonl(dados, &id).exists() {
+            apagar(dados, cofre, &id)?;
+        } else if !removido_memoria {
+            return Err("Log da IA local não encontrado.".to_string());
+        }
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod testes {
     use super::*;
@@ -1108,7 +1275,10 @@ mod testes {
             !jsonl.contains("hunter2x") && !jsonl.contains("ghp_0123"),
             "{jsonl}"
         );
-        assert!(jsonl.contains("[REDACTED]"), "{jsonl}");
+        assert!(
+            jsonl.contains(ai_ecosystem_core::protecao::MARCA_REDIGIDO),
+            "{jsonl}"
+        );
         assert!(r.meta().mascarados >= 1);
     }
 
@@ -1204,5 +1374,74 @@ mod testes {
         assert_eq!(texto_limite(0), "desligado");
         assert_eq!(texto_limite(500), "500 tokens por pergunta");
         assert_eq!(texto_limite(1500), "1.500 tokens por pergunta");
+    }
+
+    #[test]
+    fn normaliza_caminhos_do_cofre_e_substitui_proposto_sem_duplicar() {
+        let dados = tempfile::tempdir().unwrap();
+        let cofre = tempfile::tempdir().unwrap();
+        let mut r = Registrador::abrir(dados.path(), Some(cofre.path()), "norm-1").unwrap();
+        r.iniciar_pergunta(&info()).unwrap();
+
+        // propor_acao grava caminho relativo como "proposto".
+        r.arquivo("Notas\\Nova.md", "proposto", None).unwrap();
+        // Aprovação envia caminho absoluto dentro do cofre como "criado".
+        let absoluto_no_cofre = cofre.path().join("Notas").join("Nova.md");
+        r.arquivo(
+            &absoluto_no_cofre.display().to_string(),
+            "criado",
+            Some(128),
+        )
+        .unwrap();
+
+        assert_eq!(r.meta().arquivos.len(), 1);
+        assert_eq!(r.meta().arquivos[0].caminho, "Notas/Nova.md");
+        assert_eq!(r.meta().arquivos[0].acao, "criado");
+        assert_eq!(r.meta().arquivos[0].tamanho, Some(128));
+
+        // Arquivo fora do cofre mantém caminho absoluto e também não duplica.
+        let fora = dados.path().join("script.py").display().to_string();
+        r.arquivo(&fora, "proposto", None).unwrap();
+        r.arquivo(&fora, "editado", Some(64)).unwrap();
+        assert_eq!(r.meta().arquivos.len(), 2);
+        assert_eq!(r.meta().arquivos[1].caminho, fora);
+        assert_eq!(r.meta().arquivos[1].acao, "editado");
+    }
+
+    #[test]
+    fn falha_na_primeira_pergunta_aparece_em_listar_e_ler_e_regravar_salva() {
+        let dados = tempfile::tempdir().unwrap();
+        fs::create_dir_all(pasta_busca(dados.path())).unwrap();
+        // Bloqueia criação da pasta de logs antes de existir qualquer .meta.json.
+        fs::write(pasta_logs_ia(dados.path()), "bloqueio").unwrap();
+
+        let pendentes = PendentesLog::default();
+        let mut r = Registrador::abrir(dados.path(), None, "falha-1").unwrap();
+        assert!(r.iniciar_pergunta(&info()).is_err());
+        assert!(r
+            .concluir("Resposta visível mesmo sem log.", &[], false)
+            .is_err());
+        assert!(!caminho_meta(dados.path(), "falha-1").exists());
+        pendentes.guardar(r);
+
+        // Deve aparecer em listar() e ler() com erro_gravacao preenchido.
+        let lista = pendentes.listar(dados.path());
+        assert_eq!(lista.len(), 1);
+        assert_eq!(lista[0].id, "falha-1");
+        assert!(lista[0].erro_gravacao.is_some());
+        assert!(lista[0].atualizado_ms > 0);
+
+        let detalhe = pendentes.ler(dados.path(), "falha-1").unwrap();
+        assert_eq!(detalhe.linhas.len(), 2);
+        assert!(detalhe.meta.erro_gravacao.is_some());
+
+        // Libera o disco e aciona "Tentar de novo".
+        fs::remove_file(pasta_logs_ia(dados.path())).unwrap();
+        let meta = pendentes.tentar_de_novo("falha-1").unwrap();
+        assert!(meta.erro_gravacao.is_none());
+        assert!(caminho_meta(dados.path(), "falha-1").exists());
+        assert_eq!(ler(dados.path(), "falha-1").unwrap().linhas.len(), 2);
+        // Após gravar com sucesso, não há mais pendência em memória.
+        assert!(pendentes.tentar_de_novo("falha-1").is_err());
     }
 }

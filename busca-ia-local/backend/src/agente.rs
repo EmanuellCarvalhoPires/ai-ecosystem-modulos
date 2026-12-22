@@ -2962,7 +2962,7 @@ mod testes {
         let tudo = serde_json::to_string(&(&*eventos, &r.passos)).unwrap();
         assert!(!tudo.contains("abcdef0123456789"), "{tudo}");
         assert!(!tudo.contains("hunter2"), "{tudo}");
-        assert!(tudo.contains("[REDACTED]"));
+        assert!(tudo.contains("[REDIGIDO]"));
     }
 
     #[test]

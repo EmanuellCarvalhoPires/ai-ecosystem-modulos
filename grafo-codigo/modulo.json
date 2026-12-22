@@ -1,7 +1,7 @@
 {
   "id": "grafo-codigo",
   "nome": "Grafo de cÃ³digo",
-  "versao": "0.2.1",
+  "versao": "0.2.2",
   "descricao": "Busca no cÃ³digo com o grafo e o Ã­ndice de texto do repositÃ³rio.",
   "protocolo": 1,
   "executavel": "modulo-grafo.exe",

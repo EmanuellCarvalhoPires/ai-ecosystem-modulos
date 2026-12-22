@@ -6,6 +6,7 @@ use std::path::Path;
 use ai_ecosystem_core::pastas;
 use serde::{Deserialize, Serialize};
 
+use crate::motor_local::Variante;
 use crate::raciocinio::{nivel_valido, ConfigRaciocinio};
 use crate::{pasta_busca, ARQUIVO_CONFIG};
 
@@ -64,6 +65,8 @@ pub const EXCLUSOES_PADRAO: &[&str] = &[
 
 /// Tamanho máximo padrão, em MB, para ler o texto de um arquivo no índice do computador.
 pub const TAMANHO_MAX_MB_PADRAO: u32 = 5;
+/// Limite máximo aceito, em MB, para `tamanho_max_mb` (alinhado com a interface).
+pub const TAMANHO_MAX_MB_LIMITE: u32 = 200;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -105,6 +108,8 @@ pub struct ConfigBusca {
     pub internet: ConfigInternet,
     /// Raciocínio da IA local (AIE-71): limite por pergunta e medição do modelo.
     pub raciocinio: ConfigRaciocinio,
+    /// Variante funcional do motor local persistida após instalação ou fallback Vulkan -> CPU.
+    pub variante_motor: Option<Variante>,
 }
 
 /// Alteração parcial vinda da interface.
@@ -201,8 +206,10 @@ impl ConfigBusca {
                 self.indice_computador.exclusoes = limpa;
             }
             if let Some(mb) = indice.tamanho_max_mb {
-                if !(1..=200).contains(&mb) {
-                    return Err("O tamanho máximo precisa ficar entre 1 e 200 MB.".to_string());
+                if !(1..=TAMANHO_MAX_MB_LIMITE).contains(&mb) {
+                    return Err(format!(
+                        "O tamanho máximo precisa ficar entre 1 e {TAMANHO_MAX_MB_LIMITE} MB."
+                    ));
                 }
                 self.indice_computador.tamanho_max_mb = mb;
             }
@@ -312,5 +319,38 @@ mod testes {
         // Configuração antiga, sem o campo, continua valendo.
         let antiga: ConfigBusca = serde_json::from_str("{\"modelo_ativo\": \"x\"}").unwrap();
         assert_eq!(antiga.raciocinio, ConfigRaciocinio::default());
+        assert_eq!(antiga.variante_motor, None);
+    }
+
+    #[test]
+    fn tamanho_max_mb_respeita_limite_200_mb() {
+        let mut c = ConfigBusca::default();
+        let ok: AlteracaoConfig = serde_json::from_value(serde_json::json!({
+            "indice_computador": {"tamanho_max_mb": TAMANHO_MAX_MB_LIMITE}
+        }))
+        .unwrap();
+        c.aplicar(ok).unwrap();
+        assert_eq!(c.indice_computador.tamanho_max_mb, 200);
+
+        let acima: AlteracaoConfig = serde_json::from_value(serde_json::json!({
+            "indice_computador": {"tamanho_max_mb": TAMANHO_MAX_MB_LIMITE + 1}
+        }))
+        .unwrap();
+        assert!(c.aplicar(acima).is_err());
+        assert_eq!(c.indice_computador.tamanho_max_mb, 200);
+    }
+
+    #[test]
+    fn variante_motor_persiste_em_config() {
+        let dir = tempfile::tempdir().unwrap();
+        let c = ConfigBusca {
+            variante_motor: Some(Variante::Cpu),
+            ..ConfigBusca::default()
+        };
+        c.salvar(dir.path()).unwrap();
+        assert_eq!(
+            ConfigBusca::carregar(dir.path()).variante_motor,
+            Some(Variante::Cpu)
+        );
     }
 }

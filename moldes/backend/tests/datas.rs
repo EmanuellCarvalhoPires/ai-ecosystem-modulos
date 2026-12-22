@@ -519,7 +519,6 @@ fn gravar_config(dados: &Path, cofre: &Path, templates: ConfigTemplates) {
         senha_hash: String::new(),
         retencao_dias: 30,
         limite_resposta: 40_000,
-        porta_plugin: None,
         pastas_projeto: Some(Vec::new()),
         pastas_indexadas: Vec::new(),
         logs: ConfigLogs::default(),

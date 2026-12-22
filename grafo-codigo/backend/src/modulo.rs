@@ -168,8 +168,4 @@ impl ModuloNativo for ModuloCodigo {
     fn estado(&self) -> Value {
         json!({ "tools": ferramentas::TOOLS.len() })
     }
-
-    fn comparar_na_sombra(&self, _tool: &str) -> bool {
-        false
-    }
 }
