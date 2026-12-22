@@ -5,23 +5,23 @@
       "id": "moldes",
       "nome": "Moldes",
       "descricao": "Cria notas do cofre a partir de moldes.",
-      "versao": "0.2.1",
+      "versao": "0.2.2",
       "core_minimo": "0.1.0",
       "tem_tools_ia": true,
       "capacidades": [
         "cofre.leitura",
         "cofre.escrita"
       ],
-      "url_zip": "https://github.com/EmanuellCarvalhoPires/ai-ecosystem-modulos/releases/download/modulos-v0.2.1/moldes.zip",
-      "tamanho_bytes": 3009118,
-      "sha256": "4b5df4ff97799c462647041970435560ae404c8f00c23894020809d83684244f",
+      "url_zip": "https://github.com/EmanuellCarvalhoPires/ai-ecosystem-modulos/releases/download/modulos-v0.2.2/moldes.zip",
+      "tamanho_bytes": 2929120,
+      "sha256": "d3ccdd362ea0268d85fe9ced806525db14acec54bf22a87e82fb9744ac050467",
       "notas_versao": "Primeira publicação dos módulos opcionais."
     },
     {
       "id": "sticky-foco-ditado",
       "nome": "Sticky Notes, Foco e Ditado",
       "descricao": "Notas adesivas, fila de foco e ditado por voz.",
-      "versao": "0.2.1",
+      "versao": "0.2.2",
       "core_minimo": "0.1.0",
       "tem_tools_ia": true,
       "capacidades": [
@@ -30,16 +30,16 @@
         "janelas.flutuante",
         "ui.slot"
       ],
-      "url_zip": "https://github.com/EmanuellCarvalhoPires/ai-ecosystem-modulos/releases/download/modulos-v0.2.1/sticky-foco-ditado.zip",
-      "tamanho_bytes": 1530557,
-      "sha256": "27091dab15ea8853833c2c98a3a08ce6f5ab8dcacb25a9655bef98c35270471e",
+      "url_zip": "https://github.com/EmanuellCarvalhoPires/ai-ecosystem-modulos/releases/download/modulos-v0.2.2/sticky-foco-ditado.zip",
+      "tamanho_bytes": 1533291,
+      "sha256": "be707f64b3a9245e93ee999f503c589c84d98fbdcdc12815301e154d52feba0f",
       "notas_versao": "Primeira publicação dos módulos opcionais."
     },
     {
       "id": "grafo-codigo",
       "nome": "Grafo de código",
       "descricao": "Busca no código com o grafo e o índice de texto do repositório.",
-      "versao": "0.2.1",
+      "versao": "0.2.2",
       "core_minimo": "0.1.0",
       "tem_tools_ia": true,
       "capacidades": [
@@ -47,16 +47,16 @@
         "logs.leitura",
         "hook.dica_pretool"
       ],
-      "url_zip": "https://github.com/EmanuellCarvalhoPires/ai-ecosystem-modulos/releases/download/modulos-v0.2.1/grafo-codigo.zip",
-      "tamanho_bytes": 2893254,
-      "sha256": "ae17166f22a06c060067afc3483f4ab6e761d85fbf61199b4dd8b2d444519071",
+      "url_zip": "https://github.com/EmanuellCarvalhoPires/ai-ecosystem-modulos/releases/download/modulos-v0.2.2/grafo-codigo.zip",
+      "tamanho_bytes": 2812218,
+      "sha256": "75b6858a935b417f8417028938fb5d2c34691f83cbfa340a3062ea2962848b10",
       "notas_versao": "Primeira publicação dos módulos opcionais."
     },
     {
       "id": "busca-ia-local",
       "nome": "Busca com IA local",
       "descricao": "Pergunta em linguagem natural com um modelo que roda neste computador.",
-      "versao": "0.2.1",
+      "versao": "0.2.2",
       "core_minimo": "0.1.0",
       "tem_tools_ia": false,
       "capacidades": [
@@ -65,9 +65,9 @@
         "logs.escrita_ia_local",
         "ui.slot"
       ],
-      "url_zip": "https://github.com/EmanuellCarvalhoPires/ai-ecosystem-modulos/releases/download/modulos-v0.2.1/busca-ia-local.zip",
-      "tamanho_bytes": 1488318,
-      "sha256": "45331fb5041bbbfb81de7abffcda9eae594b654873588705d459d82d0459ce7e",
+      "url_zip": "https://github.com/EmanuellCarvalhoPires/ai-ecosystem-modulos/releases/download/modulos-v0.2.2/busca-ia-local.zip",
+      "tamanho_bytes": 1548440,
+      "sha256": "ec962260eaea1fdea3b86083f3cfc45fd111d6956e531be2e49a8036d4dd847b",
       "notas_versao": "Primeira publicação dos módulos opcionais."
     }
   ]
